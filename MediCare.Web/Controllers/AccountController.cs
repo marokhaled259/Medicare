@@ -42,7 +42,7 @@ namespace MediCare.Web.Controllers
                 return View(dto);
             }
 
-            // TODO: إرسال لينك تأكيد الإيميل باستخدام result.Data (الـ Token) عند ربط SendGrid
+            // TODO: Sending an email
             TempData["Success"] = result.Message;
             return RedirectToAction(nameof(Login));
         }
@@ -108,7 +108,7 @@ namespace MediCare.Web.Controllers
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
 
-            // توجيه المستخدم حسب الـ Role بتاعه
+
             return RedirectToAction("Index", "Home");
         }
 
@@ -156,7 +156,7 @@ namespace MediCare.Web.Controllers
 
             var result = await _authService.GeneratePasswordResetTokenAsync(dto);
 
-            // TODO: إرسال لينك ResetPassword بالإيميل (Email + result.Data Token) عند ربط SendGrid
+            // TODO: sending the forgot password email
             TempData["Success"] = "If your email is registered, a password reset link has been sent.";
             return RedirectToAction(nameof(Login));
         }
