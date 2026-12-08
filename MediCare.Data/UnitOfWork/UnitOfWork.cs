@@ -2,6 +2,9 @@
 using MediCare.Data.Context;
 using MediCare.Data.Interfaces;
 using MediCare.Data.Repositories;
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace MediCare.Data.UnitOfWork
 {
@@ -41,6 +44,17 @@ namespace MediCare.Data.UnitOfWork
         {
             return await _context.SaveChangesAsync(
                 cancellationToken);
+
         }
+
+        public async Task<IDbContextTransaction> BeginTransactionAsync(
+            IsolationLevel isolationLevel = IsolationLevel.Serializable,
+            CancellationToken cancellationToken = default)
+        {
+            return await _context.Database.BeginTransactionAsync(
+                isolationLevel,
+                cancellationToken);
+        }
+
     }
 }

@@ -7,6 +7,8 @@ using MediCare.Data.SeedData;
 using MediCare.Data.Interfaces;
 using MediCare.Data.Repositories;
 using MediCare.Data.UnitOfWork;
+using MediCare.Services.Interfaces;
+using MediCare.Services.Implementations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,19 @@ builder.Services.AddScoped(
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+// Application Services
+builder.Services.AddScoped<ISpecializationService, SpecializationService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
+builder.Services.AddScoped<IDoctorVacationService, DoctorVacationService>();
+builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IClinicSettingService, ClinicSettingService>();
+builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+builder.Services.AddScoped<IRevenueReportService, RevenueReportService>();
 
 // ASP.NET Core Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -56,6 +71,30 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        var userManager = context.HttpContext.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var user = context.Principal == null
+            ? null
+            : await userManager.GetUserAsync(context.Principal);
+
+        if (user == null || !user.IsActive)
+        {
+            context.RejectPrincipal();
+
+            var signInManager = context.HttpContext.RequestServices
+                .GetRequiredService<SignInManager<ApplicationUser>>();
+
+            await signInManager.SignOutAsync();
+            return;
+        }
+
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+    };
+
 });
 
 // MVC Services
@@ -84,13 +123,12 @@ using (var scope = app.Services.CreateScope())
         ?? throw new InvalidOperationException(
             "Admin email is not configured.");
 
-    await DatabaseInitializer.InitializeAsync(
+        await DatabaseInitializer.InitializeAsync(
         context,
         roleManager,
         userManager,
         adminEmail);
 }
-
 
 if (!app.Environment.IsDevelopment())
 {
