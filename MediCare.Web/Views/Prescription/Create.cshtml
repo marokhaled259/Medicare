@@ -1,0 +1,114 @@
+﻿@model MediCare.Web.ViewModels.PrescriptionViewModel
+@{
+    ViewData["Title"] = "E-Prescription";
+}
+
+<div class="container py-4">
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="alert alert-success">@ok</div>
+    }
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <form method="post" asp-action="Create" id="rxForm">
+        <input type="hidden" asp-for="AppointmentId" />
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <div class="label-caps">E-Prescription</div>
+                <h1 class="page-title h2 mb-0">Prescription & Medical Notes</h1>
+            </div>
+            <span class="chip">@(Model.IsIssued ? "Sent" : "Draft")</span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card p-3 h-100 d-flex flex-row align-items-center gap-3">
+                    <div class="avatar"><i class="bi bi-person-badge"></i></div>
+                    <div>
+                        <div class="cap">Doctor</div>
+                        <div class="fw-bold">@Model.DoctorName</div>
+                        <div class="text-secondary small">@Model.DoctorSpecialization</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar"><i class="bi bi-person"></i></div>
+                        <div>
+                            <div class="cap">Patient</div>
+                            <div class="fw-bold">@Model.PatientName</div>
+                            <div class="text-secondary small">
+                                @(Model.PatientAge is int a ? $"{a} yrs" : "") @(string.IsNullOrEmpty(Model.BloodType) ? "" : $"· {Model.BloodType}") · @Model.IssuedAt.ToString("dd MMM yyyy")
+                            </div>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Allergies))
+                    {
+                        <div class="mt-2"><span class="chip chip-danger"><i class="bi bi-exclamation-triangle"></i> Allergies: @Model.Allergies</span></div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-3 mb-3">
+            <label class="cap mb-2" asp-for="ClinicalNotes">Clinical Notes</label>
+            <textarea asp-for="ClinicalNotes" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="card p-3 mb-3">
+            <label class="cap mb-2" asp-for="Diagnosis">Diagnosis</label>
+            <input asp-for="Diagnosis" class="form-control" />
+            <span asp-validation-for="Diagnosis" class="text-danger small"></span>
+        </div>
+
+        <div class="card p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="cap">Medications</div>
+                <button type="button" id="addRow" class="btn btn-outline-secondary btn-sm"><i class="bi bi-plus-lg"></i> Add medicine</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th><th></th></tr>
+                    </thead>
+                    <tbody id="items">
+                        @foreach (var i in Model.Items)
+                        {
+                            <tr>
+                                <td><input class="form-control" data-f="MedicationName" value="@i.MedicationName" /></td>
+                                <td><input class="form-control" data-f="Dosage" value="@i.Dosage" /></td>
+                                <td><input class="form-control" data-f="Frequency" value="@i.Frequency" /></td>
+                                <td><input class="form-control" data-f="Duration" value="@i.Duration" /></td>
+                                <td><input class="form-control" data-f="Instructions" value="@i.Instructions" /></td>
+                                <td><button type="button" class="btn btn-icon rm"><i class="bi bi-trash"></i></button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <button type="submit" name="submitAction" value="draft" class="btn btn-outline-secondary"><i class="bi bi-save"></i> Save Draft</button>
+            <button type="button" id="printBtn" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-pdf"></i> Export PDF</button>
+            <button type="submit" name="submitAction" value="send" class="btn btn-brand"><i class="bi bi-send"></i> Send</button>
+        </div>
+    </form>
+</div>
+
+<template id="rowTpl">
+    <tr>
+        <td><input class="form-control" data-f="MedicationName" /></td>
+        <td><input class="form-control" data-f="Dosage" /></td>
+        <td><input class="form-control" data-f="Frequency" /></td>
+        <td><input class="form-control" data-f="Duration" /></td>
+        <td><input class="form-control" data-f="Instructions" /></td>
+        <td><button type="button" class="btn btn-icon rm"><i class="bi bi-trash"></i></button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script src="~/js/prescription.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,100 @@
+﻿@model MediCare.Web.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "Book an Appointment";
+    var features = new[]
+    {
+        ("clock", "Pick your time", "Choose any free slot across the next 7 days."),
+        ("camera-video", "Visit your way", "Come to the clinic or meet by secure video."),
+        ("calendar2-check", "Quick confirm", "Just pick a doctor and tell us the reason.")
+    };
+}
+
+<section class="hero container">
+    <span class="label-caps">Appointments</span>
+    <h1 class="mt-2">Care that fits your schedule.</h1>
+    <p class="lead text-secondary">Book an in-person visit or a video consultation in under a minute.</p>
+    <a href="#book" class="btn btn-brand btn-lg mt-3"><i class="bi bi-calendar-check"></i> Book Appointment</a>
+</section>
+
+<section class="container pb-5">
+    <div class="row g-4">
+        @foreach (var (icon, title, text) in features)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 p-4">
+                    <div class="feature-icon mb-3"><i class="bi bi-@icon"></i></div>
+                    <h5>@title</h5>
+                    <p class="text-secondary mb-0">@text</p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="modal fade" id="bookModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content p-2">
+            <div class="modal-header border-0 align-items-start">
+                <div>
+                    <span class="brand fs-5 mb-3"><span class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>MediCare</span>
+                    <h3 class="fw-bold mb-1">Book Your Appointment</h3>
+                    <p class="text-secondary mb-0">Choose your doctor, date and time.</p>
+                </div>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form id="bookForm" class="modal-body">
+                @Html.AntiForgeryToken()
+                <h6 class="fw-bold">Doctor</h6>
+                <select id="doctor" class="form-select form-select-lg mb-4">
+                    <option value="">Select a doctor</option>
+                    @foreach (var d in Model.Doctors)
+                    {
+                        <option value="@d.DoctorId" selected="@(Model.DoctorId == d.DoctorId)">@d.Name @(string.IsNullOrEmpty(d.Specialty) ? "" : "· " + d.Specialty)</option>
+                    }
+                </select>
+                @if (!Model.Doctors.Any())
+                {
+                    <div class="doctor-box mb-4 text-secondary">No doctors available yet.</div>
+                }
+
+                <h6 class="fw-bold">Appointment Type</h6>
+                <div class="seg mb-4">
+                    <input type="radio" class="btn-check" name="type" id="type-in" checked>
+                    <label for="type-in"><i class="bi bi-building"></i> In-Person Visit</label>
+                    <input type="radio" class="btn-check" name="type" id="type-tele">
+                    <label for="type-tele"><i class="bi bi-camera-video"></i> Telehealth Consultation</label>
+                </div>
+
+                <h6 class="fw-bold">Select Date</h6>
+                <div class="days mb-4">
+                    @for (var i = 0; i < Model.Days.Count; i++)
+                    {
+                        <input type="radio" class="btn-check" name="day" id="day-@i" value="@Model.Days[i].ToString("yyyy-MM-dd")" checked="@(i == 0)">
+                        <label class="day" for="day-@i">
+                            <small>@Model.Days[i].ToString("ddd")</small>
+                            <b>@Model.Days[i].Day</b>
+                            @if (i == 0) { <small>TODAY</small> }
+                        </label>
+                    }
+                </div>
+
+                <h6 class="fw-bold">Available Time Slots</h6>
+                <div id="slotsBox"><p class="text-secondary">Select a doctor to see available times.</p></div>
+
+                <h6 class="fw-bold mt-4">Reason for Visit</h6>
+                <textarea id="reason" class="form-control" rows="3" maxlength="500" placeholder="Briefly describe the reason for your appointment"></textarea>
+                <div id="count" class="text-end text-secondary small">0/500</div>
+
+                <div id="msg" class="mt-3"></div>
+                <button id="confirmBtn" type="button" class="btn btn-brand btn-lg w-100 mt-3" disabled>
+                    <i class="bi bi-check2"></i> Confirm Appointment
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/booking.js" asp-append-version="true"></script>
+}

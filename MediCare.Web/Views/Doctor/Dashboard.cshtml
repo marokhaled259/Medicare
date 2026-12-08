@@ -1,0 +1,209 @@
+﻿@model MediCare.Web.ViewModels.DoctorDashboardViewModel
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    string Initials(string s) => string.Concat(s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
+    var stats = new[]
+    {
+        ("people", "Today's Patients", "stat-total", ""),
+        ("clock", "Waiting", "stat-waiting", "warn"),
+        ("check-circle", "Completed", "stat-done", "ok")
+    };
+}
+
+@section HeaderRight {
+    <div class="dropdown">
+        <button class="btn btn-icon position-relative" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            <span id="bellCount" class="bell-count"></span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end p-0 notif">
+            <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                <strong>Notifications</strong>
+                <button id="readAll" class="btn btn-link btn-sm p-0">Mark all read</button>
+            </div>
+            @foreach (var n in Model.Notifications)
+            {
+                <div class="notif-item unread"><div>@n.Text</div><small class="text-secondary">@n.Ago</small></div>
+            }
+            @if (!Model.Notifications.Any())
+            {
+                <div class="p-3 text-secondary">No notifications</div>
+            }
+        </div>
+    </div>
+    <div class="dropdown">
+        <button class="btn d-flex align-items-center gap-2 p-1" data-bs-toggle="dropdown">
+            <span class="avatar sm soft">@Initials(Model.DoctorName)</span>
+            <span class="text-start d-none d-sm-block lh-sm"><b>@Model.DoctorName</b><br><small class="text-secondary">@Model.Specialty</small></span>
+            <i class="bi bi-chevron-down"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> My Profile</a></li>
+            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
+        </ul>
+    </div>
+}
+
+<div class="container py-4">
+    <div class="row align-items-center g-4 mb-4">
+        <div class="col-lg">
+            <div class="text-primary fw-semibold">@DateTime.Now.ToString("dddd, MMMM d, yyyy")</div>
+            <h1 class="page-title">@greeting, @Model.DoctorName!</h1>
+            <p class="lead text-secondary mb-0">Here's your practice overview for today.</p>
+        </div>
+        <div class="col-lg-auto">
+            <div class="card p-3 d-flex flex-row align-items-center gap-3">
+                <span id="availDot" class="avail-dot"></span>
+                <div>
+                    <h5 id="availTitle" class="mb-0">Ready for Next Patient</h5>
+                    <small id="availText" class="text-secondary">Your consultation status is active.</small>
+                </div>
+                <div class="seg">
+                    <input type="radio" class="btn-check" name="avail" id="av-on" checked>
+                    <label for="av-on">Available</label>
+                    <input type="radio" class="btn-check" name="avail" id="av-off">
+                    <label for="av-off">Away</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        @foreach (var (icon, label, id, tone) in stats)
+        {
+            <div class="col-6 col-lg-3">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between"><span class="text-secondary">@label</span><span class="stat-icon @tone"><i class="bi bi-@icon"></i></span></div>
+                    <div class="stat-value" id="@id">0</div>
+                </div>
+            </div>
+        }
+        <div class="col-6 col-lg-3">
+            <div class="card p-4">
+                <div class="d-flex justify-content-between"><span class="text-secondary">Avg Consultation Time</span><span class="stat-icon"><i class="bi bi-stopwatch"></i></span></div>
+                <div class="stat-value">@Model.AvgMinutes <small class="fs-6 text-secondary fw-normal">min</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="d-flex justify-content-between align-items-center p-4">
+            <h4 class="mb-0">Today's Queue Schedule</h4>
+            <span class="text-secondary">@Model.Patients.Count patients</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Time</th><th>Patient name</th><th>Vitals / Allergies</th><th>Reason for visit</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="queue">
+                    @foreach (var p in Model.Patients)
+                    {
+                        <tr data-id="@p.AppointmentId" data-status="@p.Status" data-name="@p.Name" data-meta="@p.Time · @p.Age yrs" data-reason="@p.Reason" data-vitals="@(string.Join(" · ", p.Vitals))" data-allergy="@p.Allergies">
+                            <td class="fw-semibold">@p.Time</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar sm soft">@Initials(p.Name)</span>
+                                    <div class="lh-sm"><b>@p.Name</b><br><small class="text-secondary">@p.Age yrs</small></div>
+                                </div>
+                            </td>
+                            <td>
+                                @if (p.Vitals.Length > 0)
+                                {
+                                    @foreach (var v in p.Vitals) { <span class="chip me-1">@v</span> }
+                                }
+                                else { <em class="text-secondary">Vitals not recorded</em> }
+                                <div class="mt-1">
+                                    @if (p.Allergies != null) { <span class="chip chip-danger"><i class="bi bi-exclamation-triangle"></i> Allergy: @p.Allergies</span> }
+                                    else { <small class="text-secondary">No allergies on file</small> }
+                                </div>
+                            </td>
+                            <td class="reason">@p.Reason</td>
+                            <td class="st-cell"></td>
+                            <td class="actions text-nowrap"></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-3">
+            <div class="d-flex justify-content-between">
+                <div><h4 id="dName" class="mb-0"></h4><span id="dMeta" class="text-secondary"></span></div>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <h6 class="mt-4">Reason for visit</h6>
+            <p id="dReason" class="text-secondary"></p>
+            <h6>Vitals and allergies</h6>
+            <p id="dVitals" class="mb-1"></p>
+            <p id="dAllergy"></p>
+            <div id="dStatus"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const $ = id => document.getElementById(id);
+        const cls = { "Waiting": "waiting", "In Consultation": "consult", "Completed": "completed" };
+        const rows = [...document.querySelectorAll("#queue tr")];
+        const modal = new bootstrap.Modal($("detailsModal"));
+
+        function render(row) {
+            const s = row.dataset.status;
+            const url = `/Prescription/Create?appointmentId=${row.dataset.id}`;
+            row.querySelector(".st-cell").innerHTML = `<span class="st st-${cls[s]}">${s}</span>`;
+            row.querySelector(".actions").innerHTML =
+                `<button class="btn btn-outline-secondary btn-sm" data-act="view"><i class="bi bi-eye"></i> View Details</button>` +
+                (s === "Completed" ? "" : ` <a class="btn btn-brand btn-sm" href="${url}"><i class="bi bi-play"></i> ${s === "Waiting" ? "Start Consultation" : "Open Prescription"}</a>`);
+        }
+
+        function stats() {
+            const count = s => rows.filter(r => r.dataset.status === s).length;
+            $("stat-total").textContent = rows.length;
+            $("stat-waiting").textContent = count("Waiting");
+            $("stat-done").textContent = count("Completed");
+        }
+
+        function details(row) {
+            const d = row.dataset;
+            $("dName").textContent = d.name;
+            $("dMeta").textContent = d.meta;
+            $("dReason").textContent = d.reason;
+            $("dVitals").textContent = d.vitals || "Vitals not recorded";
+            $("dAllergy").textContent = d.allergy ? "Allergy: " + d.allergy : "No allergies on file";
+            $("dStatus").innerHTML = `<span class="st st-${cls[d.status]}">${d.status}</span>`;
+            modal.show();
+        }
+
+        $("queue").addEventListener("click", e => {
+            const b = e.target.closest("[data-act='view']");
+            if (b) details(b.closest("tr"));
+        });
+
+        document.querySelectorAll("[name=avail]").forEach(r => r.addEventListener("change", () => {
+            const on = $("av-on").checked;
+            $("availTitle").textContent = on ? "Ready for Next Patient" : "Currently Unavailable";
+            $("availText").textContent = on ? "Your consultation status is active." : "New patients won't be called.";
+            $("availDot").classList.toggle("off", !on);
+            $("queue").classList.toggle("away", !on);
+        }));
+
+        const notes = document.querySelectorAll(".notif-item");
+        const updateBell = () => {
+            const n = document.querySelectorAll(".notif-item.unread").length;
+            $("bellCount").textContent = n;
+            $("bellCount").hidden = n === 0;
+        };
+        notes.forEach(n => n.addEventListener("click", () => { n.classList.remove("unread"); updateBell(); }));
+        $("readAll").addEventListener("click", () => { notes.forEach(n => n.classList.remove("unread")); updateBell(); });
+
+        rows.forEach(render);
+        stats();
+        updateBell();
+    </script>
+}
