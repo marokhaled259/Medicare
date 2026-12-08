@@ -7,6 +7,8 @@ using MediCare.Data.SeedData;
 using MediCare.Data.Interfaces;
 using MediCare.Data.Repositories;
 using MediCare.Data.UnitOfWork;
+using MediCare.Services.Interfaces;
+using MediCare.Services.Implementations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +27,7 @@ builder.Services.AddScoped(
     typeof(GenericRepository<>));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // ASP.NET Core Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -84,13 +86,12 @@ using (var scope = app.Services.CreateScope())
         ?? throw new InvalidOperationException(
             "Admin email is not configured.");
 
-    await DatabaseInitializer.InitializeAsync(
+        await DatabaseInitializer.InitializeAsync(
         context,
         roleManager,
         userManager,
         adminEmail);
 }
-
 
 if (!app.Environment.IsDevelopment())
 {
