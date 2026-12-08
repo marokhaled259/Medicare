@@ -36,6 +36,7 @@ builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
 builder.Services.AddScoped<IDoctorVacationService, DoctorVacationService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+builder.Services.AddHttpClient<IChatbotService, ChatbotService>();
 
 
 // ASP.NET Core Identity
