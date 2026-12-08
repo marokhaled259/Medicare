@@ -59,12 +59,5 @@ namespace MediCare.Data.Entities
         public ApplicationUser? ApprovedByUser { get; set; }
         public ICollection<Prescription> Prescriptions { get; set; }
     = new List<Prescription>();
-        public ICollection<DoctorCertificate> Certificates { get; set; }
-    = new List<DoctorCertificate>();
-        public ICollection<DoctorSchedule> Schedules { get; set; }
-    = new List<DoctorSchedule>();
-        public ICollection<DoctorVacation> Vacations { get; set; }
-    = new List<DoctorVacation>();
     }
-
 }
