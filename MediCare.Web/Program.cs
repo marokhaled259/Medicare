@@ -27,6 +27,16 @@ builder.Services.AddScoped(
     typeof(GenericRepository<>));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+// Application Services
+builder.Services.AddScoped<ISpecializationService, SpecializationService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
+builder.Services.AddScoped<IDoctorVacationService, DoctorVacationService>();
+builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // ASP.NET Core Identity
@@ -58,6 +68,30 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        var userManager = context.HttpContext.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var user = context.Principal == null
+            ? null
+            : await userManager.GetUserAsync(context.Principal);
+
+        if (user == null || !user.IsActive)
+        {
+            context.RejectPrincipal();
+
+            var signInManager = context.HttpContext.RequestServices
+                .GetRequiredService<SignInManager<ApplicationUser>>();
+
+            await signInManager.SignOutAsync();
+            return;
+        }
+
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+    };
+
 });
 
 // MVC Services

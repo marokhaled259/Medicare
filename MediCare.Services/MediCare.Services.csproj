@@ -10,7 +10,11 @@
   <ItemGroup>
     <ProjectReference Include="..\MediCare.Data\MediCare.Data.csproj" />
   </ItemGroup>
-
+	
+    <ItemGroup>
+	    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+	
   <ItemGroup>
     <Folder Include="DTOs\Auth\" />
     <Folder Include="DTOs\Doctors\" />
