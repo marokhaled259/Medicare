@@ -1,0 +1,16 @@
+﻿@model MediCare.Web.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<h1>Dashboard</h1>
+
+<div class="ad-cards">
+  <div class="ad-card"><span>Patients</span><b>@Model.Patients</b></div>
+  <div class="ad-card"><span>Active doctors</span><b>@Model.Doctors</b></div>
+  <div class="ad-card ad-warn"><span>Pending doctor approvals</span><b>@Model.PendingDoctors</b></div>
+  <div class="ad-card"><span>Today's appointments</span><b>@Model.TodayAppointments</b></div>
+  <div class="ad-card"><span>Open branches</span><b>@Model.OpenBranches</b></div>
+  <div class="ad-card"><span>Closed branches</span><b>@Model.ClosedBranches</b></div>
+</div>

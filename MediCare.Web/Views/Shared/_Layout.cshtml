@@ -1,44 +1,96 @@
-﻿<!DOCTYPE html>
+@{
+    var isAuth = ViewData["Auth"] as bool? ?? false;
+    var wide = ViewData["Wide"] as bool? ?? false;
+    var isDoctor = User.IsInRole("Doctor");
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string? Cur(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    var displayName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
+}
+<!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MediCare</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>@ViewData["Title"] — MediCare</title>
+    <script>
+            (function () { try { document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("theme") === "dark" ? "dark" : "light"); } catch (e) {} })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <script>document.documentElement.dataset.bsTheme = localStorage.getItem("theme") || "light";</script>
+    <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header class="site-header">
-        <div class="container d-flex align-items-center justify-content-between py-3">
-            <a class="brand" asp-controller="Home" asp-action="Index">
-                <span class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>MediCare
-            </a>
-            <div class="d-flex align-items-center gap-2">
-                <button id="themeToggle" class="btn btn-icon" aria-label="Toggle theme">
-                    <i class="bi bi-moon-stars moon"></i><i class="bi bi-sun sun"></i>
-                </button>
-                @if (IsSectionDefined("HeaderRight"))
+<body class="mc @(isAuth ? "mc-auth" : "") @(wide ? "mc-wide" : "")">
+    @if (!isAuth)
+    {
+        <header class="mc-top">
+            <div class="mc-bar">
+                <a class="mc-brand" href="@(isDoctor ? "/Doctor/Dashboard" : "/")"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill="#fff" /><path d="M6 12h3l1.5-2.5 2 5L14 12h4" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></i>MediCare</a>
+                @if (isDoctor)
                 {
-                    @RenderSection("HeaderRight")
+                    <div></div>
                 }
                 else
                 {
-                    <a class="btn btn-brand" asp-controller="Booking" asp-action="Index" asp-fragment="book">Book Appointment</a>
+                    <nav class="mc-nav" aria-label="Main">
+                        <a asp-controller="Home" asp-action="Index" aria-current="@Cur("Home")">Find Care</a>
+                        <a asp-controller="Doctors" asp-action="Index" aria-current="@Cur("Doctors")">Doctors</a>
+                        <a asp-controller="Branches" asp-action="Index" aria-current="@Cur("Branches")">Branches</a>
+                    </nav>
                 }
+                <div class="mc-right">
+                    <partial name="_ThemeToggle" />
+                    @if (IsSectionDefined("HeaderRight"))
+                    {
+                        @RenderSection("HeaderRight")
+                    }
+                    else if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (!isDoctor)
+                        {
+                            <a class="btn btn-brand" asp-controller="Booking" asp-action="Index">Book Appointment</a>
+                        }
+                        <div class="mc-acct">
+                            <button type="button" id="mcAcb" aria-haspopup="menu" aria-expanded="false">
+                                <span class="mc-av"><svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg></span>
+                                @(string.IsNullOrWhiteSpace(displayName) ? "My account" : displayName)
+                                <svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                            </button>
+                            <div class="mc-menu" id="mcAcm" role="menu" hidden>
+                                                       @if (isDoctor)
+                        {
+                            if (controller != "Doctor")
+                            {
+                                <a role="menuitem" href="/Doctor/Dashboard">Dashboard</a>
+                            }
+                      
+                                else
+                                {
+                                    <a href="/Appointments" role="menuitem">My appointments</a>
+                                    <a asp-controller="MyPrescriptions" asp-action="Index" role="menuitem">My prescriptions</a>
+                                    <a asp-controller="Profile" asp-action="Index" role="menuitem">Profile settings</a>
+                                }
+                                <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" role="menuitem">Sign out</button></form>
+                            </div>
+                        </div>
+                    }
+                </div>
             </div>
-        </div>
-    </header>
-
-    <main>@RenderBody()</main>
-
+        </header>
+        <div class="mc-emerg"><div><i></i><span><b>Medical emergency?</b> If you have severe or life-threatening symptoms, call your local emergency number right away. This website cannot handle emergencies.</span></div></div>
+    }
+    else
+    {
+        <div class="auth-theme"><partial name="_ThemeToggle" /></div>
+    }
+    @RenderBody()
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/medicare-ui.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

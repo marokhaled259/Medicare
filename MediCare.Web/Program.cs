@@ -89,6 +89,42 @@ using (var scope = app.Services.CreateScope())
         roleManager,
         userManager,
         adminEmail);
+    // Ensure Admin role + admin account
+    var adminPassword = builder.Configuration["AdminSettings:Password"];
+    var adminName = builder.Configuration["AdminSettings:FullName"] ?? "MediCare Clinic";
+    if (!string.IsNullOrWhiteSpace(adminPassword))
+    {
+        if (!await roleManager.RoleExistsAsync("Admin"))
+            await roleManager.CreateAsync(new IdentityRole("Admin"));
+
+        var admin = await userManager.FindByEmailAsync(adminEmail);
+        if (admin == null)
+        {
+            admin = new ApplicationUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                FullName = adminName,
+                IsActive = true,
+                EmailConfirmed = true
+            };
+            var result = await userManager.CreateAsync(admin, adminPassword);
+            if (!result.Succeeded)
+                throw new InvalidOperationException("Admin creation failed: " +
+                    string.Join(", ", result.Errors.Select(e => e.Description)));
+        }
+        else if (!await userManager.HasPasswordAsync(admin))
+        {
+            await userManager.AddPasswordAsync(admin, adminPassword);
+        }
+        if (!admin.IsActive)
+        {
+            admin.IsActive = true;
+            await userManager.UpdateAsync(admin);
+        }
+        if (!await userManager.IsInRoleAsync(admin, "Admin"))
+            await userManager.AddToRoleAsync(admin, "Admin");
+    }
 }
 
 

@@ -1,0 +1,22 @@
+﻿@using MediCare.Data.Enums
+@model MediCare.Web.ViewModels.AppointmentRow
+@{
+  var cls = Model.Status switch
+  {
+    AppointmentStatus.Confirmed or AppointmentStatus.InProgress => "ap-on",
+    AppointmentStatus.Pending => "ap-wait",
+    _ => ""
+  };
+}
+<div class="ap-card">
+  <div class="ap-date"><b>@Model.Date.ToString("dd")</b><span>@Model.Date.ToString("MMM")</span></div>
+  <div class="ap-info">
+    <b>@Model.DoctorName</b>
+    <span>@Model.Specialty · @Model.Start.ToString("hh:mm tt") – @Model.End.ToString("hh:mm tt") · @(Model.Type == AppointmentType.Online ? "Online" : "In person")</span>
+  </div>
+  <span class="ap-st @cls">@Model.Status</span>
+  @if (Model.Status == AppointmentStatus.Completed)
+  {
+    <a class="ap-btn" href="/Prescription/Details?appointmentId=@Model.Id">View Prescription</a>
+  }
+</div>

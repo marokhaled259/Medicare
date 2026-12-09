@@ -1,0 +1,44 @@
+﻿@model MediCare.Web.ViewModels.AdminListViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "_AdminLayout";
+}
+
+<h1>@Model.Title</h1>
+
+@if (!Model.Rows.Any())
+{
+    <p class="ad-empty">Nothing here yet.</p>
+}
+else
+{
+    <div style="overflow-x:auto">
+        <table class="ad-tbl">
+            <thead>
+                <tr>
+                    @foreach (var h in Model.Headers) { <th>@h</th> }
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        @foreach (var c in r.Cells) { <td>@c</td> }
+                        <td>
+                            @foreach (var a in r.Actions)
+                            {
+                                <form asp-action="Do" method="post">
+                                    <input type="hidden" name="op" value="@a.Op" />
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    @if (a.Reason) { <input name="reason" placeholder="Reason" required /> }
+                                    <button class="ad-btn @a.Style">@a.Label</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

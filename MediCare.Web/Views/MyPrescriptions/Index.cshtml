@@ -1,0 +1,22 @@
+﻿@model MediCare.Web.ViewModels.MyPrescriptionsViewModel
+@{ ViewData["Title"] = "My prescriptions"; }
+
+<section class="rx-page">
+  <h1>My prescriptions</h1>
+  @if (!Model.Items.Any())
+  {
+      <p class="rx-empty">No prescriptions yet.</p>
+  }
+  @foreach (var r in Model.Items)
+  {
+      <article class="rx-card">
+        <div>
+          <h3>@r.DoctorName</h3>
+          <p>@r.Specialization · @r.IssuedAt.ToString("dd MMM yyyy")</p>
+          @if (!string.IsNullOrWhiteSpace(r.Diagnosis)) { <p>Diagnosis: @r.Diagnosis</p> }
+          <p>@r.ItemsCount medicine(s)</p>
+        </div>
+        <a class="rx-btn" asp-action="Details" asp-route-id="@r.PrescriptionId">View</a>
+      </article>
+  }
+</section>

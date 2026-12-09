@@ -1,0 +1,49 @@
+﻿@{
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string? C(string a) => act == a ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>@ViewData["Title"] — MediCare Admin</title>
+    <script>
+        (function () { try { document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("theme") === "dark" ? "dark" : "light"); } catch (e) {} })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="mc ad-body">
+    <aside class="ad-side">
+        <div class="ad-brand">MediCare Admin</div>
+        <nav>
+            <a asp-controller="Admin" asp-action="Index" aria-current="@C("Index")">Dashboard</a>
+            <a asp-controller="Admin" asp-action="Doctors" aria-current="@C("Doctors")">Doctors</a>
+            <a asp-controller="Admin" asp-action="Patients" aria-current="@C("Patients")">Patients</a>
+            <a asp-controller="Admin" asp-action="Branches" aria-current="@C("Branches")">Branches</a>
+            <a asp-controller="Admin" asp-action="Appointments" aria-current="@C("Appointments")">Appointments</a>
+            <a asp-controller="Admin" asp-action="Specializations" aria-current="@C("Specializations")">Specializations</a>
+        </nav>
+        <div class="ad-foot">
+            <partial name="_ThemeToggle" />
+            <form asp-controller="Account" asp-action="Logout" method="post" style="flex:1;margin:0">
+                <button type="submit" class="ad-logout">Sign out</button>
+            </form>
+        </div>
+    </aside>
+    <main class="ad-main">
+        @RenderBody()
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/medicare-ui.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Access denied"; ViewData["Auth"] = true; }
+<main class="auth-main">
+  <section class="auth-card">
+    <h1 class="auth-title">You don’t have access to this page</h1>
+    <p class="auth-sub">Your account type can’t open this page. If you think this is a mistake, contact support.</p>
+    <a class="auth-go" style="display:grid;place-items:center;text-decoration:none" asp-controller="Home" asp-action="Index">Back to home</a>
+  </section>
+</main>

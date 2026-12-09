@@ -1,0 +1,13 @@
+@model MediCare.Web.ViewModels.DoctorListViewModel
+@{ ViewData["Title"] = "All Doctors"; var shown = !string.IsNullOrEmpty(Model.Query) ? Model.Query : Model.Specialty; }
+<main class="mc-page"><div class="mc-wrap">
+  <h1 class="mc-title">All Doctors</h1>
+  @if (!string.IsNullOrEmpty(shown))
+  {
+      <p class="mc-sub">Showing results for “@shown”. <a asp-action="Index" asp-route-q="" asp-route-specialty="">Clear filter</a></p>
+  }
+  <div class="mc-grid">
+    @foreach (var d in Model.Doctors) { <partial name="_DoctorCard" model="d" /> }
+    @if (!Model.Doctors.Any()) { <p class="mc-empty">No doctors match your search. Try another specialty or symptom.</p> }
+  </div>
+</div></main>

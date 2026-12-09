@@ -28,6 +28,8 @@ namespace MediCare.Data.SeedData
             // 4. Seed Clinic Settings
             await ClinicSettingSeeder
                 .SeedClinicSettingsAsync(context);
+            await BranchSeeder.SeedBranchesAsync(context);
+            await DoctorSeeder.SeedDoctorsAsync(context, userManager);
         }
     }
 }

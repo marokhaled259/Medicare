@@ -1,0 +1,17 @@
+﻿@using MediCare.Web.ViewModels
+@model MyAppointmentsViewModel
+@{ ViewData["Title"] = "My appointments"; }
+<div class="mc-page"><div class="mc-wrap">
+  <h1 class="mc-title">My appointments</h1>
+  <p class="mc-sub">Your upcoming and past visits.</p>
+  <h2 class="ap-h">Upcoming</h2>
+  <div class="ap-list">
+    @foreach (var r in Model.Upcoming) { <partial name="_Row" model="r" /> }
+    @if (!Model.Upcoming.Any()) { <div class="ap-empty">No upcoming appointments. <a href="/Booking">Book one</a></div> }
+  </div>
+  <h2 class="ap-h">Past</h2>
+  <div class="ap-list">
+    @foreach (var r in Model.Past) { <partial name="_Row" model="r" /> }
+    @if (!Model.Past.Any()) { <div class="ap-empty">No past appointments yet.</div> }
+  </div>
+</div></div>

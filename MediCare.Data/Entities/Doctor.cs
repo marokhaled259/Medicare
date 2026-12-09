@@ -38,7 +38,7 @@ namespace MediCare.Data.Entities
             = RegistrationSource.SelfRegistration;
 
         public bool IsActive { get; set; } = false;
-
+        public bool IsAvailable { get; set; } = true;
         public string? ApprovedBy { get; set; }
 
         public DateTime? ApprovedAt { get; set; }

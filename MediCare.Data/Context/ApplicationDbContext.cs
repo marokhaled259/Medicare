@@ -49,7 +49,9 @@ namespace MediCare.Data.Context
 
         // System Settings
         public DbSet<ClinicSetting> ClinicSettings { get; set; } = null!;
+        public DbSet<Branch> Branches { get; set; } = null!;
 
+        public DbSet<BranchSpecialization> BranchSpecializations { get; set; } = null!;
         protected override void OnModelCreating(
             ModelBuilder builder)
         {

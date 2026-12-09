@@ -1,0 +1,21 @@
+﻿@model MediCare.Web.ViewModels.PrescriptionViewModel
+@{ ViewData["Title"] = "Prescription"; }
+
+<section class="rx-page">
+  <a asp-action="Index">← Back</a>
+  <h1>E-Prescription</h1>
+  <p><b>Doctor:</b> @Model.DoctorName (@Model.DoctorSpecialization)</p>
+  <p><b>Patient:</b> @Model.PatientName, @Model.PatientAge y · @Model.BloodType · Allergies: @(Model.Allergies ?? "None")</p>
+  <p><b>Issued:</b> @Model.IssuedAt.ToString("dd MMM yyyy")</p>
+  <p><b>Diagnosis:</b> @Model.Diagnosis</p>
+
+  <table class="rx-table">
+    <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr></thead>
+    <tbody>
+      @foreach (var i in Model.Items)
+      {
+          <tr><td>@i.MedicationName</td><td>@i.Dosage</td><td>@i.Frequency</td><td>@i.Duration</td><td>@i.Instructions</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

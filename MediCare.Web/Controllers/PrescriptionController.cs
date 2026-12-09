@@ -3,9 +3,11 @@ using MediCare.Data.Entities;
 using MediCare.Data.Interfaces;
 using MediCare.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MediCare.Web.Controllers;
 
+[Authorize(Roles = "Doctor")]
 public class PrescriptionController : Controller
 {
     private readonly IUnitOfWork _uow;
