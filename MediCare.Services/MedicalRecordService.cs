@@ -21,7 +21,7 @@ public interface IMedicalRecordService
 }
 
 public class MedicalRecordService(
-    MediCareDbContext db,
+    ApplicationDbContext db,
     IFileService files,
     INotificationService notifications) : IMedicalRecordService
 {

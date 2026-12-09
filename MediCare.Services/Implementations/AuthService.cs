@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace MediCare.Services.Implementations
 {
-    public class AuthService : IAuthService
+    public class AuthService : MediCare.Services.Interfaces.IAuthService
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;

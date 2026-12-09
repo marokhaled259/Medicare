@@ -24,7 +24,7 @@ public interface IPrescriptionService
     Task<(byte[] Content, string FileName)> ExportPdfAsync(int id, UserContext user);
 }
 
-public class PrescriptionService(MediCareDbContext db, INotificationService notifications) : IPrescriptionService
+public class PrescriptionService(ApplicationDbContext db, INotificationService notifications) : IPrescriptionService
 {
     // ---------- Create / view ----------
 

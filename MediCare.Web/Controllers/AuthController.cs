@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;
 
+[NonController]
+[Route("api/auth")]
 [ApiController]
 [Route("api/auth")]
 public class AuthController(IAuthService auth, IJwtTokenService jwt) : ControllerBase

@@ -5,7 +5,7 @@ namespace MediCare.Tests;
 
 public class MedicalRecordAccessTests
 {
-    private static MedicalRecordService CreateService(MediCare.Data.Context.MediCareDbContext db) =>
+    private static MedicalRecordService CreateService(MediCare.Data.Context.ApplicationDbContext db) =>
         new(db, files: null!, new FakeNotificationService());
 
     [Fact]

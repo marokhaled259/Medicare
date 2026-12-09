@@ -1,10 +1,12 @@
-using MediCare.Services;
+﻿using MediCare.Services;
 using MediCare.Services.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;
 
+[AutoValidateAntiforgeryToken]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [ApiController]
 [Authorize]
 [Route("api/medical-records")]
@@ -64,3 +66,4 @@ public class MedicalRecordController(IMedicalRecordService service) : Controller
         return File(content, contentType, fileName);
     }
 }
+

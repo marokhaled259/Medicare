@@ -40,7 +40,7 @@ public class AppointmentReminderService(IServiceScopeFactory scopeFactory, ILogg
     private async Task RunOnceAsync(CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<MediCareDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationService>();
 
         var now = DateTime.Now;
@@ -66,18 +66,35 @@ public class AppointmentReminderService(IServiceScopeFactory scopeFactory, ILogg
             })
             .ToList();
 
+
         foreach (var a in due)
         {
-            var already = await db.Notifications.AnyAsync(n =>
-                n.AppointmentId == a.AppointmentId && n.Type == NotificationType.AppointmentReminder, ct);
-            if (already) continue;
-
             var when = $"{a.AppointmentDate:yyyy-MM-dd} at {a.StartTime:HH:mm}";
-            await notifications.SendAsync(a.Patient.UserId, NotificationType.AppointmentReminder,
-                "Appointment reminder", $"You have an appointment on {when}.", a.AppointmentId);
-            await notifications.SendAsync(a.Doctor.UserId, NotificationType.AppointmentReminder,
-                "Appointment reminder", $"You have an appointment on {when}.", a.AppointmentId);
+
+            var recipients = new[]
+            {
+        a.Patient.UserId,
+        a.Doctor.UserId
+    }.Distinct();
+
+            foreach (var userId in recipients)
+            {
+                var already = await db.Notifications.AnyAsync(n =>
+                    n.AppointmentId == a.AppointmentId &&
+                    n.UserId == userId &&
+                    n.Type == NotificationType.AppointmentReminder, ct);
+
+                if (already) continue;
+
+                await notifications.SendAsync(
+                    userId,
+                    NotificationType.AppointmentReminder,
+                    "Appointment reminder",
+                    $"You have an appointment on {when}.",
+                    a.AppointmentId);
+            }
         }
+
 
         var resent = await notifications.RetryFailedAsync(ct);
         if (due.Count > 0 || resent > 0)

@@ -21,7 +21,7 @@ public interface INotificationService
 }
 
 public class NotificationService(
-    MediCareDbContext db,
+    ApplicationDbContext db,
     INotificationFactory factory,
     ILogger<NotificationService> logger) : INotificationService
 {

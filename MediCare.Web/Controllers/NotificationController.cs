@@ -1,10 +1,12 @@
-using MediCare.Services;
+﻿using MediCare.Services;
 using MediCare.Services.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;
 
+[AutoValidateAntiforgeryToken]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [ApiController]
 [Authorize]
 [Route("api/notifications")]
@@ -46,3 +48,4 @@ public class NotificationController(
     public async Task<IActionResult> UpdatePreferences(NotificationPreferenceDto dto) =>
         Ok(await preferences.UpdateAsync(User.GetUserId(), dto));
 }
+

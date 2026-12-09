@@ -11,7 +11,7 @@ public interface INotificationPreferenceService
     Task<NotificationPreferenceDto> UpdateAsync(string userId, NotificationPreferenceDto dto);
 }
 
-public class NotificationPreferenceService(MediCareDbContext db) : INotificationPreferenceService
+public class NotificationPreferenceService(ApplicationDbContext db) : INotificationPreferenceService
 {
     public async Task<NotificationPreferenceDto> GetAsync(string userId)
     {

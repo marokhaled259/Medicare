@@ -30,12 +30,12 @@ public class FakeNotificationService : INotificationService
 
 public static class TestData
 {
-    public static MediCareDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<MediCareDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+    public static ApplicationDbContext NewDb() =>
+    new(new DbContextOptionsBuilder<ApplicationDbContext>()
+        .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
     /// <summary>One approved doctor, two patients, and one completed appointment with a medical record.</summary>
-    public static async Task<Scenario> SeedAsync(MediCareDbContext db)
+    public static async Task<Scenario> SeedAsync(ApplicationDbContext db)
     {
         var doctorUser = new ApplicationUser { Id = "doc-user", UserName = "doc@test", Email = "doc@test", FullName = "Dr Test" };
         var patientUser = new ApplicationUser { Id = "pat-user", UserName = "pat@test", Email = "pat@test", FullName = "Patient One" };

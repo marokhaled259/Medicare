@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace MediCare.Services.Implementations
 {
-    public class PatientService : IPatientService
+      public class PatientService : MediCare.Services.Interfaces.IPatientService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<ApplicationUser> _userManager;

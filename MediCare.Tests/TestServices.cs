@@ -37,6 +37,13 @@ namespace MediCare.Tests
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+            // Fake Notification Service
+            services.AddScoped<FakeNotificationService>();
+
+            services.AddScoped<MediCare.Services.INotificationService>(
+                sp => sp.GetRequiredService<FakeNotificationService>());
+
+            // Appointment Service
             services.AddScoped<IAppointmentService,
                 AppointmentService>();
 

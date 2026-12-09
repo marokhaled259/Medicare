@@ -1,10 +1,12 @@
-using MediCare.Services;
+﻿using MediCare.Services;
 using MediCare.Services.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers;
 
+[AutoValidateAntiforgeryToken]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [ApiController]
 [Authorize]
 [Route("api/prescriptions")]
@@ -71,3 +73,4 @@ public class PrescriptionController(IPrescriptionService service) : ControllerBa
         return File(content, "application/pdf", fileName);
     }
 }
+

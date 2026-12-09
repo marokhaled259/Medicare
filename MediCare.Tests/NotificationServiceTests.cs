@@ -16,7 +16,7 @@ public class NotificationServiceTests
             Task.FromResult(succeeds() ? DeliveryResult.Ok() : DeliveryResult.Fail("boom"));
     }
 
-    private static NotificationService Create(MediCare.Data.Context.MediCareDbContext db, Func<bool> emailSucceeds) =>
+    private static NotificationService Create(MediCare.Data.Context.ApplicationDbContext db, Func<bool> emailSucceeds) =>
         new(db,
             new NotificationFactory(new INotificationSender[]
             {
@@ -26,7 +26,7 @@ public class NotificationServiceTests
             }),
             NullLogger<NotificationService>.Instance);
 
-    private static async Task AddUserAsync(MediCare.Data.Context.MediCareDbContext db, NotificationPreference pref)
+    private static async Task AddUserAsync(MediCare.Data.Context.ApplicationDbContext db, NotificationPreference pref)
     {
         pref.UserId = "u1";
         db.Users.Add(new ApplicationUser { Id = "u1", UserName = "u1@test", Email = "u1@test", FullName = "U One", NotificationPreference = pref });

@@ -1,5 +1,4 @@
-﻿
-using MediCare.Data.Entities;
+﻿using MediCare.Data.Entities;
 using MediCare.Data.Enums;
 using MediCare.Data.Interfaces;
 using MediCare.Services.DTOs.Appointments;
@@ -11,20 +10,27 @@ using System.Data;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace MediCare.Services.Implementations
 {
-    public class AppointmentService : IAppointmentService
+    public class AppointmentService : MediCare.Services.Interfaces.IAppointmentService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly global::MediCare.Services.INotificationService _notifications;
+        private readonly ILogger<AppointmentService> _logger;
 
         public AppointmentService(
             IUnitOfWork unitOfWork,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            global::MediCare.Services.INotificationService notifications,
+            ILogger<AppointmentService> logger)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
+            _notifications = notifications;
+            _logger = logger;
         }
 
 
@@ -61,6 +67,9 @@ namespace MediCare.Services.Implementations
                 return ServiceResult<AppointmentDto>
                     .Failure("Appointment date and time are required.");
             }
+
+            AppointmentDto appointmentDto;
+            string doctorUserId;
 
             try
             {
@@ -198,7 +207,7 @@ namespace MediCare.Services.Implementations
                 await _unitOfWork.SaveChangesAsync();
 
                 // 12. Map Entity To DTO
-                var appointmentDto = new AppointmentDto
+                appointmentDto = new AppointmentDto
                 {
                     AppointmentId = appointment.AppointmentId,
                     DoctorId = appointment.DoctorId,
@@ -219,10 +228,7 @@ namespace MediCare.Services.Implementations
                 // 13. Commit Transaction
                 await transaction.CommitAsync();
 
-                // 14. Return Success
-                return ServiceResult<AppointmentDto>.Success(
-                    appointmentDto,
-                    "Appointment booked successfully.");
+                doctorUserId = doctor.UserId;
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is SqlException sql &&
@@ -245,6 +251,16 @@ namespace MediCare.Services.Implementations
                 return ServiceResult<AppointmentDto>.Failure(
                     "Booking conflict. Please refresh the available slots and try again.");
             }
+
+            // The transaction has been disposed before notifications are sent.
+            await NotifyAppointmentAsync(
+                doctorUserId, NotificationType.AppointmentBooked,
+                "New appointment request",
+                "A new appointment request is available. Sign in to view details.",
+                appointmentDto.AppointmentId);
+
+            return ServiceResult<AppointmentDto>.Success(
+                appointmentDto, "Appointment booked successfully.");
 
         }
 
@@ -593,6 +609,9 @@ namespace MediCare.Services.Implementations
                     .Failure("Invalid cancellation request.");
             }
 
+            string[] recipients;
+            int notificationAppointmentId;
+
             try
             {
                 // 2. Begin Transaction
@@ -729,9 +748,9 @@ namespace MediCare.Services.Implementations
                 // 13. Commit Transaction
                 await transaction.CommitAsync();
 
-                return ServiceResult<bool>.Success(
-                    true,
-                    "Appointment cancelled successfully.");
+                recipients = new[] { doctor.UserId, patient.UserId }
+                    .Where(id => id != userId).Distinct().ToArray();
+                notificationAppointmentId = appointment.AppointmentId;
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is SqlException sql &&
@@ -746,6 +765,19 @@ namespace MediCare.Services.Implementations
                 return ServiceResult<bool>.Failure(
                     "Appointment conflict. Please try again.");
             }
+
+            foreach (var recipient in recipients)
+            {
+                await NotifyAppointmentAsync(
+                    recipient, NotificationType.AppointmentCancelled,
+                    "Appointment cancelled",
+                    "An appointment was cancelled. Sign in to view details.",
+                    notificationAppointmentId);
+            }
+
+            return ServiceResult<bool>.Success(
+                true, "Appointment cancelled successfully.");
+
         }
 
 
@@ -764,6 +796,9 @@ namespace MediCare.Services.Implementations
                 return ServiceResult<AppointmentDto>
                     .Failure("Invalid reschedule request.");
             }
+
+            AppointmentDto appointmentDto;
+            string[] recipients;
 
             try
             {
@@ -1051,9 +1086,9 @@ namespace MediCare.Services.Implementations
                 // 19. Commit Transaction
                 await transaction.CommitAsync();
 
-                return ServiceResult<AppointmentDto>.Success(
-                    result.Data,
-                    "Appointment rescheduled successfully.");
+                appointmentDto = result.Data;
+                recipients = new[] { doctor.UserId, patient.UserId }
+                    .Where(id => id != userId).Distinct().ToArray();
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is SqlException sql &&
@@ -1068,6 +1103,19 @@ namespace MediCare.Services.Implementations
                 return ServiceResult<AppointmentDto>
                     .Failure("Booking conflict. Please try again.");
             }
+
+            foreach (var recipient in recipients)
+            {
+                await NotifyAppointmentAsync(
+                    recipient, NotificationType.AppointmentRescheduled,
+                    "Appointment rescheduled",
+                    "An appointment was rescheduled. Sign in to view the new time.",
+                    appointmentDto.AppointmentId);
+            }
+
+            return ServiceResult<AppointmentDto>.Success(
+                appointmentDto, "Appointment rescheduled successfully.");
+
         }
 
 
@@ -1087,6 +1135,10 @@ namespace MediCare.Services.Implementations
                 return ServiceResult<AppointmentDto>
                     .Failure("Invalid appointment status request.");
             }
+
+            AppointmentDto appointmentDto;
+            NotificationType? notificationType;
+            string? patientUserId;
 
             try
             {
@@ -1221,12 +1273,28 @@ namespace MediCare.Services.Implementations
                         .Failure(result.Message);
                 }
 
+                notificationType = newStatus switch
+                {
+                    AppointmentStatus.Confirmed => NotificationType.AppointmentConfirmed,
+                    AppointmentStatus.Rejected => NotificationType.AppointmentRejected,
+                    _ => (NotificationType?)null
+                };
+                patientUserId = null;
+                if (notificationType.HasValue)
+                {
+                    var patient = await _unitOfWork.Repository<Patient>()
+                        .GetByIdAsync(appointment.PatientId);
+                    if (patient == null)
+                    {
+                        return ServiceResult<AppointmentDto>.Failure(
+                            "Appointment information is incomplete.");
+                    }
+                    patientUserId = patient.UserId;
+                }
+                appointmentDto = result.Data;
+
                 // 13. Commit Transaction
                 await transaction.CommitAsync();
-
-                return ServiceResult<AppointmentDto>.Success(
-                    result.Data,
-                    "Appointment status updated successfully.");
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is SqlException sql &&
@@ -1241,9 +1309,47 @@ namespace MediCare.Services.Implementations
                 return ServiceResult<AppointmentDto>
                     .Failure("Appointment conflict. Please try again.");
             }
+
+            if (notificationType.HasValue && patientUserId != null)
+            {
+                bool confirmed = notificationType.Value == NotificationType.AppointmentConfirmed;
+                await NotifyAppointmentAsync(
+                    patientUserId, notificationType.Value,
+                    confirmed ? "Appointment confirmed" : "Appointment rejected",
+                    confirmed
+                        ? "Your appointment was confirmed. Sign in to view details."
+                        : "Your appointment request was rejected. Sign in to view details.",
+                    appointmentDto.AppointmentId);
+            }
+
+            return ServiceResult<AppointmentDto>.Success(
+                appointmentDto, "Appointment status updated successfully.");
+
         }
 
 
+
+        // Notification delivery is best-effort: a committed appointment remains successful
+        // even if a notification provider fails. Durable outbox delivery can be added later.
+        private async Task NotifyAppointmentAsync(
+            string recipientUserId,
+            NotificationType type,
+            string title,
+            string message,
+            int appointmentId)
+        {
+            try
+            {
+                await _notifications.SendAsync(
+                    recipientUserId, type, title, message, appointmentId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    "Appointment notification failed for appointment {AppointmentId}; error type: {ErrorType}.",
+                    appointmentId, ex.GetType().Name);
+            }
+        }
 
         public async Task<ServiceResult<List<AvailableSlotDto>>> GetAvailableSlotsAsync(
             int doctorId,
@@ -1415,5 +1521,3 @@ namespace MediCare.Services.Implementations
         }
     }
 }
-
-    

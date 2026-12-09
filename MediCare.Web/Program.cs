@@ -159,6 +159,12 @@ builder.Services.AddScoped<
 // ========================================
 
 builder.Services.AddSignalR();
+if (builder.Configuration.GetValue<bool>(
+    "Notifications:EnableBackgroundReminders"))
+{
+    builder.Services.AddHostedService<
+        MediCare.Services.BackgroundServices.AppointmentReminderService>();
+}
 
 // ========================================
 // ASP.NET Core Identity
