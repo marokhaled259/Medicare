@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Library</OutputType>
@@ -8,21 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MediCare.Data\MediCare.Data.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- Free (Community license) PDF generation for prescriptions -->
+    <PackageReference Include="QuestPDF" Version="2025.*" />
   </ItemGroup>
-	
-    <ItemGroup>
-	    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    </ItemGroup>
-	
+
   <ItemGroup>
-    <Folder Include="DTOs\Auth\" />
-    <Folder Include="DTOs\Doctors\" />
-    <Folder Include="DTOs\MedicalRecords\" />
-    <Folder Include="DTOs\Notifications\" />
-    <Folder Include="DTOs\Prescriptions\" />
-    <Folder Include="DTOs\Specializations\" />
-    <Folder Include="DTOs\Patients\" />
+    <ProjectReference Include="..\MediCare.Data\MediCare.Data.csproj" />
   </ItemGroup>
 
 </Project>

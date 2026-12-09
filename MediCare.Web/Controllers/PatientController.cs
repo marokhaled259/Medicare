@@ -92,7 +92,7 @@ namespace MediCare.Web.Controllers
         [HttpGet]
         [Authorize(Roles = "Admin,Doctor")]
         public async Task<IActionResult> Details(int id)
-        {
+{
             var result = await _patientService.GetByIdAsync(id);
             if (!result.IsSuccess || result.Data == null)
                 return NotFound();

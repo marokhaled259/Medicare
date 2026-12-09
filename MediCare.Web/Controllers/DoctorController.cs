@@ -20,7 +20,7 @@ namespace MediCare.Web.Controllers
             IDoctorVacationService vacationService,
             ISpecializationService specializationService,
             IWebHostEnvironment env)
-        {
+{
             _doctorService = doctorService;
             _scheduleService = scheduleService;
             _vacationService = vacationService;
@@ -33,7 +33,7 @@ namespace MediCare.Web.Controllers
         // ========================
 
         // GET: /Doctor
-        [AllowAnonymous]
+    [AllowAnonymous]
         public async Task<IActionResult> Index([FromQuery] DoctorSearchFilterDto filter)
         {
             await LoadActiveSpecializationsAsync();
@@ -62,7 +62,7 @@ namespace MediCare.Web.Controllers
         // ========================
 
         // GET: /Doctor/Profile
-        [HttpGet]
+    [HttpGet]
         [Authorize(Roles = "Doctor")]
         public async Task<IActionResult> Profile()
         {
@@ -248,7 +248,7 @@ namespace MediCare.Web.Controllers
         [Authorize(Roles = "Doctor")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteSchedule(int id)
-        {
+    {
             var doctor = await GetCurrentDoctorAsync();
             if (doctor == null)
                 return NotFound();
@@ -257,7 +257,7 @@ namespace MediCare.Web.Controllers
             TempData[result.IsSuccess ? "Success" : "Error"] = result.Message;
 
             return RedirectToAction(nameof(Schedules));
-        }
+    }
 
         // ========================
         // Vacations Management
@@ -289,7 +289,7 @@ namespace MediCare.Web.Controllers
             dto.DoctorId = doctor.DoctorId;
 
             if (!ModelState.IsValid)
-            {
+    {
                 TempData["Error"] = "Invalid vacation dates.";
                 return RedirectToAction(nameof(Vacations));
             }
@@ -298,7 +298,7 @@ namespace MediCare.Web.Controllers
             TempData[result.IsSuccess ? "Success" : "Error"] = result.Message;
 
             return RedirectToAction(nameof(Vacations));
-        }
+    }
 
         // POST: /Doctor/DeleteVacation/5
         [HttpPost]
@@ -331,7 +331,7 @@ namespace MediCare.Web.Controllers
         }
 
         private async Task LoadActiveSpecializationsAsync()
-        {
+    {
             var result = await _specializationService.GetAllAsync(activeOnly: true);
             ViewBag.Specializations = result.Data;
         }

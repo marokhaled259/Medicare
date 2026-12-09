@@ -17,7 +17,7 @@ namespace MediCare.Web.Controllers
 
         public ClinicSettingController(
             IClinicSettingService clinicSettingService)
-        {
+{
             _clinicSettingService = clinicSettingService;
         }
 
@@ -25,7 +25,7 @@ namespace MediCare.Web.Controllers
         // Get Clinic Settings
         // ========================
 
-        [HttpGet]
+    [HttpGet]
         public async Task<IActionResult> GetSettings()
         {
             var userId = User.FindFirstValue(
