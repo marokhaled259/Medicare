@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace MediCare.Services.Implementations
 {
-    public class ClinicSettingService : IClinicSettingService
+    public class ClinicSettingService : MediCare.Services.Interfaces.IClinicSettingService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<ApplicationUser> _userManager;

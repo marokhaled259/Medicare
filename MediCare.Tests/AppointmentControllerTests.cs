@@ -37,11 +37,9 @@ namespace MediCare.Tests
             string? requiredRole)
         {
             var action = Assert.Single(
-                typeof(AppointmentController)
-                    .GetMethods()
-                    .Where(m => m
-                        .GetCustomAttributes<HttpPostAttribute>()
-                        .Any(a => a.Template == route)));
+    typeof(AppointmentController).GetMethods(),
+    m => m.GetCustomAttributes<HttpPostAttribute>()
+        .Any(a => a.Template == route));
 
             var antiForgery = action
                 .GetCustomAttribute<ValidateAntiForgeryTokenAttribute>();

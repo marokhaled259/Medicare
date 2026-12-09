@@ -1,76 +1,216 @@
 
 using MediCare.Data.Context;
 using MediCare.Data.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using MediCare.Data.SeedData;
 using MediCare.Data.Interfaces;
 using MediCare.Data.Repositories;
 using MediCare.Data.UnitOfWork;
-using MediCare.Services.Interfaces;
-using MediCare.Services.Implementations;
+
+using CoreInterfaces = MediCare.Services.Interfaces;
+using CoreServices = MediCare.Services.Implementations;
+
+using MediCare.Services;
+using MediCare.Services.NotificationFactory;
+using MediCare.Web.Hubs;
+
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ========================================
 // Database Connection
+// ========================================
+
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "Connection string not found.");
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+builder.Services.AddDbContext<ApplicationDbContext>(
+    options => options.UseSqlServer(connectionString));
 
+// ========================================
 // Repository & Unit of Work
+// ========================================
+
 builder.Services.AddScoped(
     typeof(IGenericRepository<>),
     typeof(GenericRepository<>));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-// Application Services
-builder.Services.AddScoped<ISpecializationService, SpecializationService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IDoctorService, DoctorService>();
-builder.Services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
-builder.Services.AddScoped<IDoctorVacationService, DoctorVacationService>();
-builder.Services.AddScoped<IPatientService, PatientService>();
-builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+// ========================================
+// Backend 1 & Backend 2 Services
+// ========================================
 
-builder.Services.AddScoped<IAppointmentService, AppointmentService>();
-builder.Services.AddScoped<IClinicSettingService, ClinicSettingService>();
-builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
-builder.Services.AddScoped<IRevenueReportService, RevenueReportService>();
+builder.Services.AddScoped<
+    CoreInterfaces.ISpecializationService,
+    CoreServices.SpecializationService>();
 
-// ASP.NET Core Identity
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+builder.Services.AddScoped<
+    CoreInterfaces.IAuthService,
+    CoreServices.AuthService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IDoctorService,
+    CoreServices.DoctorService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IDoctorScheduleService,
+    CoreServices.DoctorScheduleService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IDoctorVacationService,
+    CoreServices.DoctorVacationService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IPatientService,
+    CoreServices.PatientService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IUserManagementService,
+    CoreServices.UserManagementService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IAppointmentService,
+    CoreServices.AppointmentService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IClinicSettingService,
+    CoreServices.ClinicSettingService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IAdminDashboardService,
+    CoreServices.AdminDashboardService>();
+
+builder.Services.AddScoped<
+    CoreInterfaces.IRevenueReportService,
+    CoreServices.RevenueReportService>();
+
+// ========================================
+// Backend 3 Configuration
+// ========================================
+
+builder.Services.Configure<SendGridSettings>(
+    builder.Configuration.GetSection("SendGrid"));
+
+builder.Services.Configure<TwilioSettings>(
+    builder.Configuration.GetSection("Twilio"));
+
+builder.Services.Configure<FileStorageSettings>(
+    builder.Configuration.GetSection("FileStorage"));
+
+// ========================================
+// Medical Records & Prescriptions
+// ========================================
+
+builder.Services.AddScoped<
+    IMedicalRecordService, MedicalRecordService>();
+
+builder.Services.AddScoped<
+    IPrescriptionService, PrescriptionService>();
+
+builder.Services.AddSingleton<
+    IFileService, FileService>();
+
+// ========================================
+// Notification Services
+// ========================================
+
+builder.Services.AddScoped<
+    INotificationService, NotificationService>();
+
+builder.Services.AddScoped<
+    INotificationPreferenceService,
+    NotificationPreferenceService>();
+
+builder.Services.AddHttpClient<
+    IEmailService, EmailService>(client =>
+    {
+        client.BaseAddress =
+            new Uri("https://api.sendgrid.com/");
+    });
+
+builder.Services.AddHttpClient<
+    ISmsService, SmsService>(client =>
+    {
+        client.BaseAddress =
+            new Uri("https://api.twilio.com/");
+    });
+
+builder.Services.AddSingleton<
+    IRealtimeNotifier, SignalRNotifier>();
+
+builder.Services.AddScoped<
+    INotificationSender, InAppNotificationSender>();
+
+builder.Services.AddScoped<
+    INotificationSender, EmailNotificationSender>();
+
+builder.Services.AddScoped<
+    INotificationSender, SmsNotificationSender>();
+
+builder.Services.AddScoped<
+    INotificationFactory, NotificationFactory>();
+
+// ========================================
+// SignalR
+// ========================================
+
+builder.Services.AddSignalR();
+if (builder.Configuration.GetValue<bool>(
+    "Notifications:EnableBackgroundReminders"))
 {
-    options.Password.RequiredLength = 8;
-    options.Password.RequireDigit = true;
-    options.Password.RequireLowercase = true;
-    options.Password.RequireUppercase = true;
-    options.Password.RequireNonAlphanumeric = true;
+    builder.Services.AddHostedService<
+        MediCare.Services.BackgroundServices.AppointmentReminderService>();
+}
 
-    options.User.RequireUniqueEmail = true;
+// ========================================
+// ASP.NET Core Identity
+// ========================================
 
-    options.Lockout.MaxFailedAccessAttempts = 5;
-    options.Lockout.DefaultLockoutTimeSpan =
-        TimeSpan.FromMinutes(5);
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(
+    options =>
+    {
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = true;
 
-    options.SignIn.RequireConfirmedEmail = false;
-})
+        options.User.RequireUniqueEmail = true;
+
+        options.Lockout.MaxFailedAccessAttempts = 5;
+
+        options.Lockout.DefaultLockoutTimeSpan =
+            TimeSpan.FromMinutes(5);
+
+        options.SignIn.RequireConfirmedEmail = false;
+    })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// ========================================
 // Cookie Settings
+// ========================================
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
-    options.AccessDeniedPath = "/Account/AccessDenied";
-    options.ExpireTimeSpan = TimeSpan.FromHours(2);
+
+    options.AccessDeniedPath =
+        "/Account/AccessDenied";
+
+    options.ExpireTimeSpan =
+        TimeSpan.FromHours(2);
+
     options.SlidingExpiration = true;
+
     options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+    options.Cookie.SecurePolicy =
+        CookieSecurePolicy.Always;
 
     options.Events.OnValidatePrincipal = async context =>
     {
@@ -79,25 +219,32 @@ builder.Services.ConfigureApplicationCookie(options =>
 
         var user = context.Principal == null
             ? null
-            : await userManager.GetUserAsync(context.Principal);
+            : await userManager.GetUserAsync(
+                context.Principal);
 
         if (user == null || !user.IsActive)
         {
             context.RejectPrincipal();
 
-            var signInManager = context.HttpContext.RequestServices
-                .GetRequiredService<SignInManager<ApplicationUser>>();
+            var signInManager =
+                context.HttpContext.RequestServices
+                .GetRequiredService<
+                    SignInManager<ApplicationUser>>();
 
             await signInManager.SignOutAsync();
+
             return;
         }
 
-        await SecurityStampValidator.ValidatePrincipalAsync(context);
+        await SecurityStampValidator
+            .ValidatePrincipalAsync(context);
     };
-
 });
 
+// ========================================
 // MVC Services
+// ========================================
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -119,16 +266,21 @@ using (var scope = app.Services.CreateScope())
     var userManager = services
         .GetRequiredService<UserManager<ApplicationUser>>();
 
-    var adminEmail = builder.Configuration["AdminSettings:Email"]
+    var adminEmail =
+        builder.Configuration["AdminSettings:Email"]
         ?? throw new InvalidOperationException(
             "Admin email is not configured.");
 
-        await DatabaseInitializer.InitializeAsync(
+    await DatabaseInitializer.InitializeAsync(
         context,
         roleManager,
         userManager,
         adminEmail);
 }
+
+// ========================================
+// HTTP Request Pipeline
+// ========================================
 
 if (!app.Environment.IsDevelopment())
 {
@@ -149,5 +301,9 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapHub<NotificationHub>(
+    "/hubs/notifications")
+    .RequireAuthorization();
 
 app.Run();

@@ -17,7 +17,7 @@ namespace MediCare.Web.Controllers
 
         public AppointmentController(
             IAppointmentService appointmentService)
-        {
+{
             _appointmentService = appointmentService;
         }
 
@@ -118,7 +118,7 @@ namespace MediCare.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelAppointment(
             [FromBody] CancelAppointmentDto dto)
-        {
+    {
             var userId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
@@ -135,7 +135,7 @@ namespace MediCare.Web.Controllers
                 return BadRequest(result);
 
             return Ok(result);
-        }
+    }
 
         // 6. Reschedule Appointment
         [HttpPost("reschedule")]
