@@ -30,6 +30,18 @@ namespace MediCare.Tests;
 
 public class FeatureRegressionTests
 {
+    [Theory]
+    [InlineData(null, true, true, true)]
+    [InlineData(null, true, false, false)]
+    [InlineData(null, false, true, false)]
+    [InlineData(null, false, false, false)]
+    [InlineData(false, true, true, false)]
+    [InlineData(true, false, false, true)]
+    public void Reminder_registration_defaults_to_local_demo_and_honors_explicit_configuration(bool? configured, bool development, bool demoConfigured, bool expected)
+    {
+        Assert.Equal(expected, MediCare.Web.Security.ReminderActivation.ShouldEnable(configured, development, demoConfigured));
+    }
+
     [Fact]
     public async Task Prescription_can_be_issued_downloaded_and_read_only_by_authorized_patient()
     {

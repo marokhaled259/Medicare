@@ -28,7 +28,7 @@ Use only fictional demo data; do not upload genuine medical documents.
 - [ ] Test admin approval/rejection, account suspension and branch administration.
 - [ ] Test mobile widths, keyboard navigation and dark theme.
 - [ ] Verify all chart endpoints, not only the charts visible in the screenshots.
-- [ ] Verify background reminders and external email/SMS delivery with authorized test recipients.
+- [ ] Verify background worker scheduling in the running local/deployed app and actual external email/SMS delivery with authorized test recipients. Reminder-cycle/deduplication and provider HTTP contracts passed isolated regression tests in PR #11. Local demo now defaults to enabling the worker; actual provider configuration remains pending. See [notification setup](NOTIFICATION_SETUP.md).
 - [ ] Repeat the full automated suite after final changes; investigate recurring intermittent failures.
 
 ## Suggested demonstration flow
