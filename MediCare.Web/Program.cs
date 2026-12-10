@@ -106,6 +106,9 @@ builder.Services.Configure<SendGridSettings>(
 builder.Services.Configure<TwilioSettings>(
     builder.Configuration.GetSection("Twilio"));
 
+builder.Services.Configure<BrevoSettings>(
+    builder.Configuration.GetSection("Brevo"));
+
 builder.Services.Configure<FileStorageSettings>(
     builder.Configuration.GetSection("FileStorage"));
 
