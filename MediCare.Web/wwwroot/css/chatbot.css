@@ -1,0 +1,50 @@
+/* MediCare Assistant floating chat widget. Uses theme variables from medicare.css (light/dark). */
+.mc-chat{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:1900;font-size:14px}
+
+.mc-chat-fab{width:56px;height:56px;border-radius:50%;border:0;background:var(--primary-btn);color:var(--primary-fg);
+  box-shadow:var(--shadow-sm);display:grid;place-items:center;font-size:22px;cursor:pointer;transition:transform .15s ease}
+.mc-chat-fab:hover{transform:scale(1.06)}
+.mc-chat-fab:focus-visible{outline:3px solid var(--soft-line);outline-offset:2px}
+.mc-chat-ic-close{display:none}
+.mc-chat.is-open .mc-chat-ic-open{display:none}
+.mc-chat.is-open .mc-chat-ic-close{display:inline}
+
+.mc-chat-panel{position:absolute;right:0;bottom:70px;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100vh - 120px));
+  display:flex;flex-direction:column;background:var(--card);color:var(--fg);border:1px solid var(--border);
+  border-radius:18px;box-shadow:var(--shadow-menu);overflow:hidden}
+.mc-chat-panel[hidden]{display:none}
+
+.mc-chat-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--primary-btn);color:var(--primary-fg)}
+.mc-chat-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:17px}
+.mc-chat-title{display:flex;flex-direction:column;line-height:1.25;flex:1;min-width:0}
+.mc-chat-title small{opacity:.85;font-size:12px}
+.mc-chat-x{border:0;background:transparent;color:inherit;font-size:16px;padding:6px;border-radius:8px;cursor:pointer}
+.mc-chat-x:hover{background:rgba(255,255,255,.15)}
+
+.mc-chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.mc-chat-msg{max-width:85%;padding:9px 12px;border-radius:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.mc-chat-bot{align-self:flex-start;background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px}
+.mc-chat-user{align-self:flex-end;background:var(--primary-btn);color:var(--primary-fg);border-bottom-right-radius:4px}
+.mc-chat-error{align-self:flex-start;background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-line)}
+
+.mc-chat-typing{display:inline-flex;gap:4px;align-items:center}
+.mc-chat-typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:mc-chat-blink 1.2s infinite ease-in-out}
+.mc-chat-typing span:nth-child(2){animation-delay:.2s}
+.mc-chat-typing span:nth-child(3){animation-delay:.4s}
+@keyframes mc-chat-blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+.mc-chat-note{font-size:11.5px;color:var(--muted);padding:6px 14px;border-top:1px solid var(--border);background:var(--card)}
+
+.mc-chat-form{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--border);background:var(--card)}
+.mc-chat-form textarea{flex:1;resize:none;max-height:110px;border:1px solid var(--border);border-radius:12px;padding:9px 11px;
+  background:var(--field);color:var(--fg);font:inherit;line-height:1.4}
+.mc-chat-form textarea:focus{outline:none;border-color:var(--primary)}
+.mc-chat-send{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:var(--primary-btn);color:var(--primary-fg);cursor:pointer}
+.mc-chat-send:disabled{opacity:.5;cursor:not-allowed}
+
+@media (max-width:480px){
+  .mc-chat{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .mc-chat-panel{height:calc(100vh - 110px)}
+}
+@media (prefers-reduced-motion:reduce){.mc-chat-fab{transition:none}.mc-chat-typing span{animation:none}}
+@media print{.mc-chat{display:none}}

@@ -1,6 +1,10 @@
 @model MediCare.Services.DTOs.NotificationPreferenceDto
-@{ ViewData["Title"] = "Notification preferences"; }
-<main class="container py-4"><h1>Notification preferences</h1>
+@{
+    ViewData["Title"] = "Notification preferences";
+    var isAdmin = User.IsInRole("Admin");
+    if (isAdmin) { Layout = "_AdminLayout"; }
+}
+<div class="@(isAdmin ? "" : "container py-4")"><div class="mb-3"><a class="btn btn-outline-secondary btn-sm" asp-action="Index">← Back to notifications</a></div><h1>Notification preferences</h1>
 @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
 <p>Email and SMS delivery require configured providers and verified contact details.</p>
 <form asp-action="Preferences" method="post" class="card p-4">
@@ -11,4 +15,4 @@
 <div class="form-check mb-3"><input asp-for="EnableAppointmentUpdates" class="form-check-input" /><label asp-for="EnableAppointmentUpdates" class="form-check-label">Appointment Updates</label></div>
 <div class="form-check mb-3"><input asp-for="EnableMedicalUpdates" class="form-check-input" /><label asp-for="EnableMedicalUpdates" class="form-check-label">Medical Updates</label></div>
 <div class="form-check mb-3"><input asp-for="EnableGeneralNotifications" class="form-check-input" /><label asp-for="EnableGeneralNotifications" class="form-check-label">General Notifications</label></div>
-<button class="btn btn-brand">Save preferences</button></form></main>
+<div><button class="btn btn-brand">Save preferences</button></div></form></div>

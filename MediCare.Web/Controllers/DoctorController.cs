@@ -87,6 +87,7 @@ namespace MediCare.Web.Controllers
             };
 
             ViewBag.ProfileImageUrl = doctor.ProfileImageUrl;
+            ViewBag.DoctorInfo = doctor;
             return View(updateDto);
         }
 
@@ -106,6 +107,7 @@ namespace MediCare.Web.Controllers
             {
                 await LoadActiveSpecializationsAsync();
                 ViewBag.ProfileImageUrl = doctor.ProfileImageUrl;
+                ViewBag.DoctorInfo = doctor;
                 return View(dto);
             }
 
@@ -115,6 +117,7 @@ namespace MediCare.Web.Controllers
                 ModelState.AddModelError(string.Empty, result.Message);
                 await LoadActiveSpecializationsAsync();
                 ViewBag.ProfileImageUrl = doctor.ProfileImageUrl;
+                ViewBag.DoctorInfo = doctor;
                 return View(dto);
             }
 

@@ -1,4 +1,4 @@
-﻿@model MediCare.Services.DTOs.Patients.UpdatePatientProfileDto
+@model MediCare.Services.DTOs.Patients.UpdatePatientProfileDto
 @{ ViewData["Title"] = "Profile settings"; }
 
 <section class="pf-page">
@@ -14,6 +14,10 @@
     <input asp-for="PatientId" type="hidden" />
 
     <h3>Account</h3>
+    @if (ViewBag.ProfileImageUrl is string imgUrl && imgUrl.StartsWith("/"))
+    {
+        <div class="pf-avatar"><img src="@imgUrl" alt="Profile picture" /></div>
+    }
     <label>Full name<input asp-for="FullName" /></label>
     <span asp-validation-for="FullName" class="pf-err"></span>
     <label>Email<input value="@(ViewBag.Email as string ?? string.Empty)" readonly /></label>

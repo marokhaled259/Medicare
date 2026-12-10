@@ -1,15 +1,128 @@
 @model MediCare.Services.DTOs.Doctors.UpdateDoctorProfileDto
-@{ ViewData["Title"] = "Doctor profile"; }
-<main class="pf-page"><h1>Doctor profile</h1>
-@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
-@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
-<form asp-action="Profile" method="post" enctype="multipart/form-data" class="pf-form">
-<div asp-validation-summary="All" class="text-danger"></div><input asp-for="DoctorId" type="hidden" />
-<div class="mb-3"><label asp-for="FullName" class="form-label">Full name</label><input asp-for="FullName" type="text" class="form-control"  /><span asp-validation-for="FullName" class="text-danger"></span></div><div class="mb-3"><label asp-for="PhoneNumber" class="form-label">Phone</label><input asp-for="PhoneNumber" type="tel" class="form-control"  /><span asp-validation-for="PhoneNumber" class="text-danger"></span></div>
-<label>Specialization<select asp-for="SpecializationId">
-@foreach(var s in (ViewBag.Specializations as IEnumerable<MediCare.Services.DTOs.Specializations.SpecializationDto> ?? Array.Empty<MediCare.Services.DTOs.Specializations.SpecializationDto>())) { <option value="@s.SpecializationId">@s.Name</option> }
-</select></label>
-<div class="mb-3"><label asp-for="ConsultationFee" class="form-label">Consultation fee</label><input asp-for="ConsultationFee" type="number" class="form-control" min="0" step="0.01" /><span asp-validation-for="ConsultationFee" class="text-danger"></span></div><div class="mb-3"><label asp-for="YearsOfExperience" class="form-label">Years of experience</label><input asp-for="YearsOfExperience" type="number" class="form-control" min="0" max="60" /><span asp-validation-for="YearsOfExperience" class="text-danger"></span></div><div class="mb-3"><label asp-for="AppointmentDuration" class="form-label">Appointment duration (minutes)</label><input asp-for="AppointmentDuration" type="number" class="form-control" min="10" max="120" /><span asp-validation-for="AppointmentDuration" class="text-danger"></span></div><div class="mb-3"><label asp-for="City" class="form-label">City</label><input asp-for="City" type="text" class="form-control"  /><span asp-validation-for="City" class="text-danger"></span></div><div class="mb-3"><label asp-for="ClinicAddress" class="form-label">Clinic address</label><input asp-for="ClinicAddress" type="text" class="form-control"  /><span asp-validation-for="ClinicAddress" class="text-danger"></span></div>
-<label>Biography<textarea asp-for="Bio" maxlength="1000"></textarea></label>
-<label>Profile image<input asp-for="ProfileImage" type="file" accept="image/png,image/jpeg" /></label>
-<button class="pf-btn" type="submit">Save changes</button></form></main>
+@{
+    ViewData["Title"] = "Doctor profile";
+    var info = ViewBag.DoctorInfo as MediCare.Services.DTOs.Doctors.DoctorDto;
+    var docImg = ViewBag.ProfileImageUrl as string;
+    var hasAvatar = !string.IsNullOrWhiteSpace(docImg) && docImg.StartsWith("/");
+    var initials = MediCare.Web.ViewModels.DoctorCardViewModel.MakeInitials(Model.FullName ?? "Doctor");
+    var specs = ViewBag.Specializations as IEnumerable<MediCare.Services.DTOs.Specializations.SpecializationDto>
+        ?? Array.Empty<MediCare.Services.DTOs.Specializations.SpecializationDto>();
+}
+<main class="container py-4" style="max-width:860px">
+    <div class="mc-section-head">
+        <div>
+            <div class="mc-eyebrow">DOCTOR PROFILE</div>
+            <h1 class="page-title h2 mb-1">Manage your public profile</h1>
+            <p class="text-secondary mb-0">Keep your bio, consultation fee, and clinic details accurate for patients.</p>
+        </div>
+        @if (info != null && info.IsActive)
+        {
+            <a class="btn btn-outline-primary btn-sm" asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.DoctorId">
+                <i class="bi bi-eye" aria-hidden="true"></i> Preview public profile
+            </a>
+        }
+    </div>
+
+    <nav class="mc-work-nav mb-4" aria-label="Doctor workspace">
+        <a asp-controller="Doctor" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a asp-controller="Doctor" asp-action="Schedules"><i class="bi bi-clock"></i> Working hours</a>
+        <a asp-controller="Doctor" asp-action="Vacations"><i class="bi bi-calendar-x"></i> Vacations</a>
+        <a asp-controller="Doctor" asp-action="Certificates"><i class="bi bi-award"></i> Certificates</a>
+    </nav>
+
+    @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+
+    @if (info != null)
+    {
+        <div class="dp-card mb-4">
+            <div class="dp-head">
+                <span class="dp-avatar">
+                    @if (hasAvatar) { <img src="@docImg" alt="@Model.FullName" /> }
+                    else { <span>@initials</span> }
+                </span>
+                <div class="dp-id">
+                    <div class="dp-badges">
+                        <span class="dp-badge dp-badge-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> @info.ApprovalStatus</span>
+                        <span class="dp-badge @(info.IsAvailable ? "dp-badge-on" : "dp-badge-off")">
+                            @(info.IsAvailable ? "Available for bookings" : "Away")
+                        </span>
+                    </div>
+                    <h2 class="h4 mb-0">@info.FullName</h2>
+                    <span class="dp-spec">@info.SpecializationName</span>
+                    <span class="dp-lic">@info.Email@(string.IsNullOrWhiteSpace(info.LicenseNumber) ? "" : $" · License #{info.LicenseNumber}")</span>
+                </div>
+            </div>
+        </div>
+    }
+
+    <form asp-action="Profile" method="post" enctype="multipart/form-data" class="card p-4">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <input asp-for="DoctorId" type="hidden" />
+
+        <h3 class="h5 mb-3">Personal &amp; contact details</h3>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">Full name</label>
+                <input asp-for="FullName" type="text" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label">Phone</label>
+                <input asp-for="PhoneNumber" type="tel" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="SpecializationId" class="form-label">Specialization</label>
+                <select asp-for="SpecializationId" class="form-select">
+                    @foreach (var s in specs)
+                    {
+                        <option value="@s.SpecializationId">@s.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ProfileImage" class="form-label">Profile photo (PNG / JPG)</label>
+                <input asp-for="ProfileImage" type="file" class="form-control" accept="image/png,image/jpeg" />
+            </div>
+        </div>
+
+        <h3 class="h5 mb-3">Practice &amp; consultation settings</h3>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label asp-for="ConsultationFee" class="form-label">Consultation fee</label>
+                <input asp-for="ConsultationFee" type="number" class="form-control" min="0" step="0.01" />
+                <span asp-validation-for="ConsultationFee" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="YearsOfExperience" class="form-label">Years of experience</label>
+                <input asp-for="YearsOfExperience" type="number" class="form-control" min="0" max="60" />
+                <span asp-validation-for="YearsOfExperience" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AppointmentDuration" class="form-label">Visit duration (minutes)</label>
+                <input asp-for="AppointmentDuration" type="number" class="form-control" min="10" max="120" />
+                <span asp-validation-for="AppointmentDuration" class="text-danger small"></span>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="City" class="form-label">City</label>
+                <input asp-for="City" type="text" class="form-control" />
+                <span asp-validation-for="City" class="text-danger small"></span>
+            </div>
+            <div class="col-md-7">
+                <label asp-for="ClinicAddress" class="form-label">Clinic address</label>
+                <input asp-for="ClinicAddress" type="text" class="form-control" />
+                <span asp-validation-for="ClinicAddress" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <h3 class="h5 mb-2">Biography</h3>
+        <div class="mb-4">
+            <label asp-for="Bio" class="form-label text-secondary small">Describe your medical background, focus areas, and patient approach.</label>
+            <textarea asp-for="Bio" class="form-control" rows="4" maxlength="1000"></textarea>
+            <span asp-validation-for="Bio" class="text-danger small"></span>
+        </div>
+
+        <div><button class="btn btn-brand" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Save changes</button></div>
+    </form>
+</main>

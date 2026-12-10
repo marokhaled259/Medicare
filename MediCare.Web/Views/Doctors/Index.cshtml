@@ -10,6 +10,11 @@
     @foreach (var d in Model.Doctors) { <partial name="_DoctorCard" model="d" /> }
     @if (!Model.Doctors.Any()) { <p class="mc-empty">No doctors match your search. Try another specialty or city.</p> }
   </div>
-  @if (Model.PageNumber > 1) { <a class="mc-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-specialty="@Model.Specialty" asp-route-page="@(Model.PageNumber - 1)">Previous</a> }
-  @if (Model.HasNextPage) { <a class="mc-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-specialty="@Model.Specialty" asp-route-page="@(Model.PageNumber + 1)">Next</a> }
+  @if (Model.PageNumber > 1 || Model.HasNextPage)
+  {
+    <div class="mc-pager">
+      @if (Model.PageNumber > 1) { <a class="mc-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-specialty="@Model.Specialty" asp-route-page="@(Model.PageNumber - 1)">Previous</a> }
+      @if (Model.HasNextPage) { <a class="mc-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-specialty="@Model.Specialty" asp-route-page="@(Model.PageNumber + 1)">Next</a> }
+    </div>
+  }
 </div></main>

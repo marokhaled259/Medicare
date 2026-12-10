@@ -61,12 +61,26 @@ h1, h2, h3 {
 }
 
 .btn-brand {
-    background: var(--primary);
-    color: #fff;
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--primary-btn, var(--primary));
+    --bs-btn-border-color: var(--primary-btn, var(--primary));
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--primary-dark);
+    --bs-btn-hover-border-color: var(--primary-dark);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--primary-dark);
+    --bs-btn-active-border-color: var(--primary-dark);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--primary-btn, var(--primary));
+    --bs-btn-disabled-border-color: var(--primary-btn, var(--primary));
+    background-color: var(--bs-btn-bg);
+    border-color: var(--bs-btn-border-color);
+    color: var(--bs-btn-color);
 }
 
-    .btn-brand:hover, .btn-brand:disabled {
-        background: var(--primary-dark);
+    .btn-brand:hover, .btn-brand:focus-visible, .btn-brand:active, .btn-brand:disabled {
+        background-color: var(--primary-dark);
+        border-color: var(--primary-dark);
         color: #fff;
     }
 

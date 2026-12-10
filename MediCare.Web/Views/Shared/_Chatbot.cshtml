@@ -1,0 +1,40 @@
+@* Floating AI assistant widget. Talks to POST /Chatbot/SendMessage (see wwwroot/js/chatbot.js). *@
+<div class="mc-chat" id="mcChat" data-endpoint="@Url.Action("SendMessage", "Chatbot")">
+    @Html.AntiForgeryToken()
+
+    <button type="button" class="mc-chat-fab" id="mcChatToggle"
+            aria-controls="mcChatPanel" aria-expanded="false" aria-label="Open MediCare Assistant">
+        <i class="bi bi-chat-dots-fill mc-chat-ic-open" aria-hidden="true"></i>
+        <i class="bi bi-x-lg mc-chat-ic-close" aria-hidden="true"></i>
+    </button>
+
+    <section class="mc-chat-panel" id="mcChatPanel" role="dialog" aria-label="MediCare Assistant" hidden>
+        <header class="mc-chat-head">
+            <span class="mc-chat-avatar" aria-hidden="true"><i class="bi bi-robot"></i></span>
+            <div class="mc-chat-title">
+                <strong>MediCare Assistant</strong>
+                <small>Helps you find the right specialty and doctor</small>
+            </div>
+            <button type="button" class="mc-chat-x" id="mcChatClose" aria-label="Close assistant">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <div class="mc-chat-log" id="mcChatLog" aria-live="polite">
+            <div class="mc-chat-msg mc-chat-bot" dir="auto">
+                Hi! Describe your symptoms or ask about our doctors and specialties.
+                <br />أهلاً! اوصف الأعراض أو اسأل عن الدكاترة والتخصصات.
+            </div>
+        </div>
+
+        <div class="mc-chat-note">Not medical advice. In an emergency, call your local emergency number.</div>
+
+        <form class="mc-chat-form" id="mcChatForm" autocomplete="off">
+            <textarea id="mcChatInput" rows="1" maxlength="1000" dir="auto"
+                      placeholder="Type your message…" aria-label="Message"></textarea>
+            <button type="submit" class="mc-chat-send" id="mcChatSend" aria-label="Send">
+                <i class="bi bi-send-fill" aria-hidden="true"></i>
+            </button>
+        </form>
+    </section>
+</div>

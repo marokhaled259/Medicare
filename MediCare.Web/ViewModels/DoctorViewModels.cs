@@ -2,10 +2,16 @@ namespace MediCare.Web.ViewModels;
 
 public class DoctorCardViewModel
 {
-    public int Id { get; set; }                       // ASSUMPTION: Doctor.Id is int
+    public int Id { get; set; }
     public string FullName { get; set; } = "";
     public string Specialization { get; set; } = "";
     public string City { get; set; } = "";
+    public string? ProfileImageUrl { get; set; }
+    public decimal ConsultationFee { get; set; }
+    public string Currency { get; set; } = "EGP";
+    public int YearsOfExperience { get; set; }
+    public bool IsAvailable { get; set; } = true;
+    public bool HasAvatar => !string.IsNullOrWhiteSpace(ProfileImageUrl) && ProfileImageUrl.StartsWith("/");
     public string Initials => MakeInitials(FullName);
 
     public static string MakeInitials(string fullName)
@@ -27,7 +33,7 @@ public class SpecializationChipViewModel
 public class HomeViewModel
 {
     public List<SpecializationChipViewModel> Specializations { get; set; } = new();
-    public List<DoctorCardViewModel> Doctors { get; set; } = new();   // first 6 active doctors
+    public List<DoctorCardViewModel> Doctors { get; set; } = new();
 }
 
 public class DoctorListViewModel
@@ -39,12 +45,46 @@ public class DoctorListViewModel
     public List<DoctorCardViewModel> Doctors { get; set; } = new();
 }
 
+public class DoctorScheduleItemViewModel
+{
+    public DayOfWeek DayOfWeek { get; set; }
+    public TimeOnly StartTime { get; set; }
+    public TimeOnly EndTime { get; set; }
+}
+
+public class DoctorCertificateSummaryViewModel
+{
+    public string CertificateName { get; set; } = "";
+    public string IssuingOrganization { get; set; } = "";
+    public DateOnly IssueDate { get; set; }
+}
+
+public class DoctorVacationNoticeViewModel
+{
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
+    public bool IsOngoing { get; set; }
+}
+
 public class DoctorDetailsViewModel
 {
     public int Id { get; set; }
     public string FullName { get; set; } = "";
     public string Initials => DoctorCardViewModel.MakeInitials(FullName);
+    public string? ProfileImageUrl { get; set; }
+    public bool HasAvatar => !string.IsNullOrWhiteSpace(ProfileImageUrl) && ProfileImageUrl.StartsWith("/");
     public string Specialization { get; set; } = "";
+    public string? Bio { get; set; }
+    public decimal ConsultationFee { get; set; }
+    public string Currency { get; set; } = "EGP";
+    public int YearsOfExperience { get; set; }
+    public int AppointmentDuration { get; set; } = 30;
+    public string LicenseNumber { get; set; } = "";
+    public bool IsAvailable { get; set; } = true;
+    public bool AllowOnlineAppointments { get; set; } = true;
     public string City { get; set; } = "";
     public string? ClinicAddress { get; set; }
+    public DoctorVacationNoticeViewModel? UpcomingVacation { get; set; }
+    public List<DoctorScheduleItemViewModel> Schedules { get; set; } = new();
+    public List<DoctorCertificateSummaryViewModel> Certificates { get; set; } = new();
 }

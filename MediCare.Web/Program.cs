@@ -88,6 +88,14 @@ builder.Services.AddScoped<
     CoreInterfaces.IRevenueReportService,
     CoreServices.RevenueReportService>();
 
+// AI chatbot (DeployAI). The API key must come from User Secrets / environment, not appsettings.json.
+builder.Services.AddHttpClient<
+    CoreInterfaces.IChatbotService,
+    CoreServices.ChatbotService>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(30);
+    });
+
 // ========================================
 // Backend 3 Configuration
 // ========================================

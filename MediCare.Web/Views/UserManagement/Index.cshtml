@@ -3,7 +3,8 @@
 <h1>User management</h1>
 @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
 @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
-<div class="d-flex gap-3 mb-3"><a asp-action="Index">All</a><a asp-action="Index" asp-route-role="Doctor">Doctors</a><a asp-action="Index" asp-route-role="Patient">Patients</a><a asp-action="PendingDoctors">Pending doctors</a></div>
+@{ var roleFilter = Context.Request.Query["role"].ToString(); }
+<div class="d-flex flex-wrap gap-2 mb-3"><a class="ad-btn @(string.IsNullOrEmpty(roleFilter) ? "" : "ad-ghost")" asp-action="Index">All</a><a class="ad-btn @(roleFilter == "Doctor" ? "" : "ad-ghost")" asp-action="Index" asp-route-role="Doctor">Doctors</a><a class="ad-btn @(roleFilter == "Patient" ? "" : "ad-ghost")" asp-action="Index" asp-route-role="Patient">Patients</a><a class="ad-btn ad-ghost" asp-action="PendingDoctors">Pending doctors</a></div>
 <div class="table-responsive"><table class="ad-tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>
 @foreach(var u in Model ?? Enumerable.Empty<MediCare.Services.DTOs.Users.UserSummaryDto>())
 {

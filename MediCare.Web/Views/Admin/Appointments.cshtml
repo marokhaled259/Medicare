@@ -4,8 +4,8 @@
 <div class="table-responsive"><table class="ad-tbl"><thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Patient</th><th>Status</th></tr></thead><tbody>
 @foreach(var a in Model.Items) { <tr><td>@a.AppointmentDate</td><td>@a.StartTime.ToString("HH:mm")</td><td>@a.DoctorName</td><td>@a.PatientName</td><td>@a.Status</td></tr> }
 </tbody></table></div>
-<div class="d-flex gap-3 mt-3">
-@if (Model.HasPreviousPage) { <a asp-route-page="@(Model.PageNumber - 1)">Previous</a> }
-<span>Page @Model.PageNumber</span>
-@if (Model.HasNextPage) { <a asp-route-page="@(Model.PageNumber + 1)">Next</a> }
+<div class="d-flex align-items-center gap-2 mt-3">
+@if (Model.HasPreviousPage) { <a class="btn btn-outline-secondary btn-sm" asp-route-page="@(Model.PageNumber - 1)">Previous</a> }
+<span class="text-secondary small">Page @Model.PageNumber</span>
+@if (Model.HasNextPage) { <a class="btn btn-outline-secondary btn-sm" asp-route-page="@(Model.PageNumber + 1)">Next</a> }
 </div>
