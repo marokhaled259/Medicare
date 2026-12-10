@@ -1,0 +1,5 @@
+# Feature regression suite
+
+PR adds isolated regression checks for prescription creation/history/PDF authorization, synthetic document storage/download and invalid file rejection, follow-up validation, appointment rescheduling/cancellation and ownership, SendGrid and Twilio HTTP contracts (mock handler, no external network), and one reminder cycle run twice for deduplication and in-app recipient dispatch. Existing report export tests check the PDF header and Excel package, numerical totals and lack of formula injection.
+
+No actual delivery, real prescription or real patient record is involved. EF InMemory does not test SQL concurrency/transaction guarantees. The reminder test invokes the cycle directly; it does not test hosted-service timing or distributed SQL locks. In-app dispatch is tested through a fake realtime recipient, not a connected browser. Browser responsive design, theme persistence, end-to-end SignalR delivery, and real provider verification still require running the app and authorized accounts. Azure remains deferred. Check the PR CI outcome before treating the new suite as passing.
