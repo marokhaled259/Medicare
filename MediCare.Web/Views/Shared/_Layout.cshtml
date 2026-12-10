@@ -32,7 +32,7 @@
             @if (IsSectionDefined("HeaderRight")) { @RenderSection("HeaderRight") }
             else if (signedIn)
             {
-                @if (isPatient) { <a class="btn btn-brand" asp-controller="Booking" asp-action="Index">Book Appointment</a> }
+                if (isPatient) { <a class="btn btn-brand" asp-controller="Booking" asp-action="Index">Book Appointment</a> }
                 <div class="mc-acct">
                     <button type="button" id="mcAcb" aria-haspopup="menu" aria-expanded="false">@displayName <i class="bi bi-chevron-down"></i></button>
                     <div class="mc-menu" id="mcAcm" role="menu" hidden>
