@@ -26,6 +26,6 @@ jobs:
       - name: Build all project references
         run: dotnet build MediCare.Tests/MediCare.Tests.csproj -c Release --no-restore
       - name: Run isolated tests (no SQL Server required)
-        run: dotnet test MediCare.Tests/MediCare.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~BackendCompletionTests|FullyQualifiedName~AppointmentControllerTests|FullyQualifiedName~MedicalRecordAccessTests|FullyQualifiedName~NotificationServiceTests|FullyQualifiedName~RevenueReportExportFormatTests" --logger "trx;LogFileName=isolated-tests.trx"
+        run: dotnet test MediCare.Tests/MediCare.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~BackendCompletionTests|FullyQualifiedName~AppointmentControllerTests|FullyQualifiedName~MedicalRecordAccessTests|FullyQualifiedName~NotificationServiceTests|FullyQualifiedName~RevenueReportExportFormatTests|FullyQualifiedName~FeatureRegressionTests" --logger "trx;LogFileName=isolated-tests.trx"
       - name: Verify publish build
         run: dotnet publish MediCare.Web/MediCare.Web.csproj -c Release --no-restore -o publish-check
