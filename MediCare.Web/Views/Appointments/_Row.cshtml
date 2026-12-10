@@ -1,0 +1,40 @@
+﻿@using MediCare.Data.Enums
+@model MediCare.Web.ViewModels.AppointmentRow
+@{
+  var cls = Model.Status switch
+  {
+    AppointmentStatus.Confirmed or AppointmentStatus.InProgress => "ap-on",
+    AppointmentStatus.Pending => "ap-wait",
+    _ => ""
+  };
+}
+<div class="ap-card">
+  <div class="ap-date"><b>@Model.Date.ToString("dd")</b><span>@Model.Date.ToString("MMM")</span></div>
+  <div class="ap-info">
+    <b>@Model.DoctorName</b>
+    <span>@Model.Specialty · @Model.Start.ToString("hh:mm tt") – @Model.End.ToString("hh:mm tt") · @(Model.Type == AppointmentType.Online ? "Online" : "In person")</span>
+  </div>
+  <span class="ap-st @cls">@Model.Status</span>
+  @if (Model.Status == AppointmentStatus.Completed)
+  {
+    <a class="ap-btn" asp-controller="MyPrescriptions" asp-action="Index">My prescriptions</a>
+  }
+</div>
+@if (Model.Status is AppointmentStatus.Pending or AppointmentStatus.Confirmed)
+{
+    <details class="card p-3 mb-3">
+        <summary>Manage appointment</summary>
+        <form asp-controller="Appointments" asp-action="Cancel" method="post" class="mt-3">
+            <input type="hidden" name="AppointmentId" value="@Model.Id" />
+            <label class="form-label">Cancellation reason<input class="form-control" name="CancellationReason" required maxlength="500" /></label>
+            <button type="submit" class="btn btn-outline-danger">Cancel appointment</button>
+        </form>
+        <form asp-controller="Appointments" asp-action="Reschedule" method="post" class="mt-3">
+            <input type="hidden" name="AppointmentId" value="@Model.Id" />
+            <label class="form-label">New date<input type="date" class="form-control" name="NewAppointmentDate" required /></label>
+            <label class="form-label">New time (Egypt time)<input type="time" class="form-control" name="NewStartTime" required /></label>
+            <button type="submit" class="btn btn-outline-primary">Reschedule</button>
+            <p class="small text-secondary">The clinic will validate the selected time and booking policy.</p>
+        </form>
+    </details>
+}

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MediCare.Web.Controllers
 {
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class PatientController : Controller
     {
         private readonly IPatientService _patientService;
@@ -50,6 +51,7 @@ namespace MediCare.Web.Controllers
                 EmergencyContactPhone = p.EmergencyContactPhone
             };
 
+            ViewBag.Email = p.Email;
             ViewBag.ProfileImageUrl = p.ProfileImageUrl;
             return View(updateDto);
         }
@@ -69,6 +71,7 @@ namespace MediCare.Web.Controllers
                 return NotFound();
 
             dto.PatientId = currentPatient.Data.PatientId;
+            ViewBag.Email = currentPatient.Data.Email;
 
             if (!ModelState.IsValid)
             {

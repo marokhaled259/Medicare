@@ -1,0 +1,14 @@
+@model IEnumerable<MediCare.Services.DTOs.Doctors.DoctorCertificateDto>
+@{ ViewData["Title"] = "Certificates"; }
+<main class="container py-4"><h1>Professional certificates</h1>@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form asp-action="UploadCertificate" method="post" enctype="multipart/form-data" class="card p-4 mb-4"><h4>Upload certificate</h4>
+<label>Name<input class="form-control" name="CertificateName" required maxlength="150" /></label><label>Issuing organization<input class="form-control" name="IssuingOrganization" required maxlength="150" /></label>
+<label>Issue date<input class="form-control" name="IssueDate" type="date" required /></label><label>Expiry date<input class="form-control" name="ExpiryDate" type="date" /></label>
+<label>Certificate<input class="form-control" name="CertificateFile" type="file" accept=".pdf,.jpg,.jpeg,.png" required /></label><button class="btn btn-brand mt-3">Upload</button></form>
+@foreach(var c in Model ?? Enumerable.Empty<MediCare.Services.DTOs.Doctors.DoctorCertificateDto>())
+{
+<div class="card p-3 mb-2"><b>@c.CertificateName</b><span>@c.IssuingOrganization · @(c.IsVerified ? "Verified" : "Pending verification")</span>
+<form asp-action="DeleteCertificate" method="post"><input type="hidden" name="id" value="@c.CertificateId" /><button class="btn btn-outline-danger">Remove</button></form></div>
+}
+</main>

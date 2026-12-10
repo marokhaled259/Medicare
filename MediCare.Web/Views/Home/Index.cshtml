@@ -1,8 +1,28 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@model MediCare.Web.ViewModels.HomeViewModel
+@{ ViewData["Title"] = "Find the right doctor"; }
+<main>
+  <section class="mc-hero"><div class="mc-wrap">
+    <h1>How can we help you feel better today?</h1>
+    <form class="mc-search" asp-controller="Doctors" asp-action="Index" method="get" role="search">
+      <svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input name="q" placeholder="Search by specialty, doctor, or city…" aria-label="Search doctors" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <div class="mc-chips">
+      @foreach (var s in Model.Specializations)
+      {
+          <a asp-controller="Doctors" asp-action="Index" asp-route-specialty="@s.Name"><partial name="_SpecIcon" model="s.Name" />@s.Name</a>
+      }
+    </div>
+  </div></section>
+  <section class="mc-sec"><div class="mc-wrap">
+    <div class="mc-sh">
+      <div><h2>Our Doctors</h2></div>
+      <a asp-controller="Doctors" asp-action="Index">View All Doctors <svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="mc-grid">
+      @foreach (var d in Model.Doctors) { <partial name="_DoctorCard" model="d" /> }
+      @if (!Model.Doctors.Any()) { <p class="mc-empty">No doctors are listed yet.</p> }
+    </div>
+  </div></section>
+</main>

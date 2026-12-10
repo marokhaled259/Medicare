@@ -1,0 +1,56 @@
+@using MediCare.Data.Enums
+@model MediCare.Web.ViewModels.DoctorWorkspaceModel
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+    var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo")));
+    var rows = Model.Appointments.Items;
+    var stats = new[] { ("people", "Today's visits", rows.Count(a => a.AppointmentDate == today)), ("inbox", "Pending", rows.Count(a => a.Status == AppointmentStatus.Pending)), ("clock", "Confirmed", rows.Count(a => a.Status == AppointmentStatus.Confirmed)), ("check-circle", "Completed", rows.Count(a => a.Status == AppointmentStatus.Completed)) };
+}
+<div class="container py-4">
+  <div class="row align-items-center g-4 mb-4"><div class="col-lg"><div class="text-primary fw-semibold">@today.ToString("dddd, MMMM d, yyyy")</div><h1 class="page-title">Welcome, @Model.Doctor.FullName</h1><p class="lead text-secondary">@Model.Doctor.SpecializationName · Practice overview</p></div><div class="col-lg-auto"><form asp-action="SetAvailability" method="post" class="card p-3">
+<span class="fw-semibold">@(Model.Doctor.IsAvailable ? "Available for new bookings" : "Away — bookings paused")</span>
+<input type="hidden" name="available" value="@(!Model.Doctor.IsAvailable ? "true" : "false")" />
+<button class="btn btn-outline-primary mt-2">@(Model.Doctor.IsAvailable ? "Set Away" : "Set Available")</button>
+<small class="text-secondary">Existing appointments remain accessible.</small></form></div></div>
+  @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+  @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+  <nav class="mc-work-nav mb-3" aria-label="Doctor workspace"><a asp-controller="DoctorCalendar" asp-action="Index"><i class="bi bi-calendar3"></i> Calendar</a><a asp-controller="Doctor" asp-action="Schedules"><i class="bi bi-clock"></i> Working hours</a><a asp-controller="Doctor" asp-action="Vacations"><i class="bi bi-calendar-x"></i> Vacations</a><a asp-controller="Doctor" asp-action="Profile"><i class="bi bi-person"></i> Profile</a><a asp-controller="Doctor" asp-action="Certificates"><i class="bi bi-award"></i> Certificates</a></nav>
+  <p class="text-secondary small">Summary for the current page.</p>
+  <div class="row g-3 mb-4">
+    @foreach(var (icon,label,value) in stats) { <div class="col-6 col-lg-3"><div class="card p-4"><div class="d-flex justify-content-between"><span class="text-secondary">@label</span><span class="stat-icon"><i class="bi bi-@icon"></i></span></div><div class="stat-value">@value</div></div></div> }
+  </div>
+  <div class="card">
+    <div class="p-4"><h4>Appointments</h4><span class="text-secondary">@Model.Appointments.TotalCount total</span></div>
+    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>When (Egypt time)</th><th>Patient</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    @foreach(var a in rows)
+    {
+        <tr><td>@a.AppointmentDate.ToString("dd MMM yyyy") · @a.StartTime.ToString("HH:mm")</td><td>@a.PatientName</td><td>@a.Reason</td><td><span class="mc-status" data-status="@a.Status">@a.Status</span></td><td>
+        @if (a.Status == AppointmentStatus.Pending)
+        {
+            <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Confirmed" /><button class="btn btn-brand btn-sm">Confirm</button></form>
+            <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Rejected" /><input name="Notes" maxlength="2000" placeholder="Reason" /><button class="btn btn-outline-danger btn-sm">Reject</button></form>
+        }
+        else if (a.Status == AppointmentStatus.Confirmed)
+        {
+            <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="InProgress" /><button class="btn btn-brand btn-sm">Start</button></form>
+            <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="NoShow" /><button class="btn btn-outline-secondary btn-sm">No show</button></form>
+        }
+        else if (a.Status == AppointmentStatus.InProgress)
+        {
+            <form asp-action="SetStatus" method="post"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Completed" /><button class="btn btn-outline-primary btn-sm">Complete</button></form>
+        }
+        @if (a.Status is AppointmentStatus.InProgress or AppointmentStatus.Completed)
+        {
+            <a class="btn btn-outline-primary btn-sm" asp-controller="ClinicalWorkspace" asp-action="Visit" asp-route-appointmentId="@a.AppointmentId">Medical record</a>
+        }
+        </td></tr>
+    }
+    @if (!rows.Any()) { <tr><td colspan="5" class="p-4 text-secondary">No appointments yet.</td></tr> }
+    </tbody></table></div>
+  </div>
+  <div class="d-flex gap-3 mt-3">
+    @if (Model.Appointments.HasPreviousPage) { <a asp-action="Dashboard" asp-route-page="@(Model.Appointments.PageNumber - 1)">Previous</a> }
+    <span>Page @Model.Appointments.PageNumber</span>
+    @if (Model.Appointments.HasNextPage) { <a asp-action="Dashboard" asp-route-page="@(Model.Appointments.PageNumber + 1)">Next</a> }
+  </div>
+</div>

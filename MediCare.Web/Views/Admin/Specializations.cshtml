@@ -1,0 +1,5 @@
+@model IEnumerable<MediCare.Services.DTOs.Specializations.SpecializationDto>
+@{ ViewData["Title"] = "Specializations"; Layout = "_AdminLayout"; }
+<h1>Specializations</h1><table class="ad-tbl"><thead><tr><th>Name</th><th>Status</th></tr></thead><tbody>
+@foreach(var s in Model) { <tr><td>@s.Name</td><td>@(s.IsActive ? "Active" : "Inactive")</td></tr> }
+</tbody></table>

@@ -1,0 +1,14 @@
+@model MediCare.Services.DTOs.NotificationPreferenceDto
+@{ ViewData["Title"] = "Notification preferences"; }
+<main class="container py-4"><h1>Notification preferences</h1>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+<p>Email and SMS delivery require configured providers and verified contact details.</p>
+<form asp-action="Preferences" method="post" class="card p-4">
+<div class="form-check mb-3"><input asp-for="EnableInApp" class="form-check-input" /><label asp-for="EnableInApp" class="form-check-label">In App</label></div>
+<div class="form-check mb-3"><input asp-for="EnableEmail" class="form-check-input" /><label asp-for="EnableEmail" class="form-check-label">Email</label></div>
+<div class="form-check mb-3"><input asp-for="EnableSMS" class="form-check-input" /><label asp-for="EnableSMS" class="form-check-label">SMS</label></div>
+<div class="form-check mb-3"><input asp-for="EnableAppointmentReminders" class="form-check-input" /><label asp-for="EnableAppointmentReminders" class="form-check-label">Appointment Reminders</label></div>
+<div class="form-check mb-3"><input asp-for="EnableAppointmentUpdates" class="form-check-input" /><label asp-for="EnableAppointmentUpdates" class="form-check-label">Appointment Updates</label></div>
+<div class="form-check mb-3"><input asp-for="EnableMedicalUpdates" class="form-check-input" /><label asp-for="EnableMedicalUpdates" class="form-check-label">Medical Updates</label></div>
+<div class="form-check mb-3"><input asp-for="EnableGeneralNotifications" class="form-check-input" /><label asp-for="EnableGeneralNotifications" class="form-check-label">General Notifications</label></div>
+<button class="btn btn-brand">Save preferences</button></form></main>

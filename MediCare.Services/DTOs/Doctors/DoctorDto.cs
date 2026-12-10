@@ -24,6 +24,7 @@ namespace MediCare.Services.DTOs.Doctors
 
         public DoctorApprovalStatus ApprovalStatus { get; set; }
         public bool IsActive { get; set; }
+        public bool IsAvailable { get; set; } = true;
         public List<DoctorCertificateDto> Certificates { get; set; } = new();
     }
 }

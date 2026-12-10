@@ -1,0 +1,17 @@
+@model IEnumerable<MediCare.Services.DTOs.Users.UserSummaryDto>
+@{ ViewData["Title"] = "User management"; Layout = "_AdminLayout"; }
+<h1>User management</h1>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="d-flex gap-3 mb-3"><a asp-action="Index">All</a><a asp-action="Index" asp-route-role="Doctor">Doctors</a><a asp-action="Index" asp-route-role="Patient">Patients</a><a asp-action="PendingDoctors">Pending doctors</a></div>
+<div class="table-responsive"><table class="ad-tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>
+@foreach(var u in Model ?? Enumerable.Empty<MediCare.Services.DTOs.Users.UserSummaryDto>())
+{
+<tr><td>@u.FullName</td><td>@u.Email</td><td>@u.Role</td><td>@(u.IsActive ? "Active" : "Suspended")</td><td>
+@if (u.Role is "Patient" or "Doctor")
+{
+<form asp-action="ToggleStatus" method="post"><input type="hidden" name="userId" value="@u.UserId" /><button class="ad-btn">@(u.IsActive ? "Suspend" : "Activate")</button></form>
+}
+</td></tr>
+}
+</tbody></table></div>

@@ -1,0 +1,9 @@
+@{ ViewData["Title"] = "Appointment calendar"; }
+<main class="container py-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h1>Appointment calendar</h1><a asp-controller="Doctor" asp-action="Dashboard" class="btn btn-outline-primary">Appointment details</a></div>
+<p class="text-secondary">All appointment times are displayed in Egypt local time. Visit IDs protect patient privacy on this overview.</p>
+<div id="calendarStatus" role="status" class="text-secondary"></div>
+<div class="card p-3"><div id="doctorCalendar" data-events="@Url.Action("Events")"></div></div></main>
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@@6.1.21/index.global.min.js"></script>
+<script src="~/js/doctor-calendar.js" asp-append-version="true"></script>
+}

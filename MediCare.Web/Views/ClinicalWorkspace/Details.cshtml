@@ -1,0 +1,58 @@
+@using MediCare.Data.Enums
+@model MediCare.Web.ViewModels.ClinicalRecordViewModel
+@{ ViewData["Title"] = "Medical record"; var r = Model.Record; var doctor = User.IsInRole("Doctor"); }
+<main class="container py-4"><h1>Medical record</h1>
+<p>@r.PatientName · @r.DoctorName · @r.AppointmentDate.ToString("dd MMM yyyy")</p>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="card p-4 mb-3"><h4>Clinical details</h4>
+@if (doctor)
+{
+<form asp-action="Edit" asp-route-id="@r.MedicalRecordId" method="post">
+<label class="form-label w-100">Symptoms<textarea name="Symptoms" maxlength="2000" class="form-control">@r.Symptoms</textarea></label>
+<label class="form-label w-100">Diagnosis<textarea name="Diagnosis" required maxlength="2000" class="form-control">@r.Diagnosis</textarea></label>
+<label class="form-label w-100">Treatment notes<textarea name="TreatmentNotes" maxlength="4000" class="form-control">@r.TreatmentNotes</textarea></label>
+<label class="form-label w-100">Notes<textarea name="Notes" maxlength="2000" class="form-control">@r.Notes</textarea></label>
+<button class="btn btn-brand">Save changes</button></form>
+<form asp-action="FollowUp" asp-route-id="@r.MedicalRecordId" method="post" class="mt-3">
+<label>Follow-up required<select name="RequiresFollowUp" class="form-select"><option value="true" selected="@r.RequiresFollowUp">Yes</option><option value="false" selected="@(!r.RequiresFollowUp)">No</option></select></label>
+<label>Follow-up date<input name="FollowUpDate" type="date" min="@(MediCare.Services.Security.ClinicClock.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" value="@(r.FollowUpDate?.ToString("yyyy-MM-dd"))" class="form-control" /></label>
+<button class="btn btn-outline-primary">Save follow-up</button></form>
+}
+else
+{
+<p><b>Symptoms:</b> @r.Symptoms</p><p><b>Diagnosis:</b> @r.Diagnosis</p><p><b>Treatment:</b> @r.TreatmentNotes</p><p><b>Notes:</b> @r.Notes</p>
+<p><b>Follow-up:</b> @(r.RequiresFollowUp ? r.FollowUpDate?.ToString("dd MMM yyyy") : "Not required")</p>
+}
+</div>
+<div class="card p-4 mb-3"><h4>Documents</h4>
+@foreach(var d in r.Documents)
+{ <p><a asp-controller="MedicalRecord" asp-action="DownloadDocument" asp-route-documentId="@d.MedicalDocumentId">@d.Title</a> · @d.DocumentType</p> }
+<form asp-action="Upload" asp-route-id="@r.MedicalRecordId" method="post" enctype="multipart/form-data">
+<label>Title<input name="Title" required maxlength="200" class="form-control" /></label>
+<label>Type<select name="DocumentType" class="form-select">@foreach(var t in Enum.GetValues<MedicalDocumentType>()) { <option value="@t">@t</option> }</select></label>
+<label>File<input name="File" type="file" required accept=".pdf,.jpg,.jpeg,.png" class="form-control" /></label>
+<button class="btn btn-brand">Upload</button></form></div>
+<div class="card p-4"><h4>Prescriptions</h4>
+@foreach(var p in Model.Prescriptions)
+{
+<div class="border rounded p-3 mb-3"><b>Prescription #@p.PrescriptionId · @(p.IsActive ? "Active" : "Deactivated")</b>
+@foreach(var i in p.Items) { <p>@i.MedicationName · @i.Dosage · @i.Frequency · @i.Duration · @i.Instructions</p> }
+<p>@p.Notes</p><a asp-controller="Prescription" asp-action="ExportPdf" asp-route-id="@p.PrescriptionId">Download PDF</a>
+@if (doctor && p.IsActive)
+{ <form asp-action="Deactivate" method="post" class="mt-2"><input name="id" value="@r.MedicalRecordId" type="hidden" /><input name="prescriptionId" value="@p.PrescriptionId" type="hidden" /><button class="btn btn-outline-danger">Deactivate</button></form> }
+</div>
+}
+@if (doctor)
+{
+<form asp-action="Issue" method="post" id="rxForm"><input name="MedicalRecordId" value="@r.MedicalRecordId" type="hidden" />
+<h5>Issue prescription</h5>
+<div id="rxItems"></div>
+<button type="button" id="addRx" class="btn btn-outline-primary my-2">Add medicine</button>
+<label class="w-100">Prescription notes<textarea name="Notes" maxlength="2000" class="form-control"></textarea></label>
+<button class="btn btn-brand mt-2">Issue prescription</button></form>
+}
+</div></main>
+@section Scripts {
+<script src="~/js/clinical-workspace.js" asp-append-version="true"></script>
+}

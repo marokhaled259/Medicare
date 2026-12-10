@@ -1,0 +1,21 @@
+﻿@model IReadOnlyList<MediCare.Services.DTOs.PrescriptionDto>
+@{ ViewData["Title"] = "My prescriptions"; }
+
+<section class="rx-page">
+  <h1>My prescriptions</h1>
+  @if (!Model.Any())
+  {
+      <p class="rx-empty">No prescriptions yet.</p>
+  }
+  @foreach (var r in Model)
+  {
+      <article class="rx-card">
+        <div>
+          <h3>@r.DoctorName</h3>
+          <p>@r.IssuedAt.ToString("dd MMM yyyy") · @(r.IsActive ? "Active" : "Deactivated")</p>
+          <p>@r.Items.Count medicine(s)</p>
+        </div>
+        <a class="rx-btn" asp-action="Details" asp-route-id="@r.PrescriptionId">View</a>
+      </article>
+  }
+</section>

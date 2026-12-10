@@ -279,6 +279,10 @@ using (var scope = app.Services.CreateScope())
         roleManager,
         userManager,
         adminEmail);
+
+    var demoPassword = app.Configuration["DemoData:Password"];
+    if (app.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(demoPassword))
+        await MediCare.Web.SeedData.LocalDemoSeeder.SeedAsync(context, userManager, demoPassword);
 }
 
 // ========================================

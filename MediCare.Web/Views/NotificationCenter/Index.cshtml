@@ -1,0 +1,15 @@
+@model IReadOnlyList<MediCare.Services.DTOs.NotificationDto>
+@{ ViewData["Title"] = "Notifications"; int page = ViewBag.Page; bool unreadOnly = ViewBag.UnreadOnly; }
+<main class="container py-4"><h1>Notifications</h1><p>@ViewBag.UnreadCount unread</p>
+<div class="d-flex gap-3 mb-3"><a asp-action="Index" asp-route-unreadOnly="@(!unreadOnly)">@(unreadOnly ? "Show all" : "Unread only")</a><a asp-action="Preferences">Preferences</a><form asp-action="ReadAll" method="post"><button class="btn btn-outline-primary btn-sm">Mark all as read</button></form></div>
+@if (!Model.Any()) { <p>No notifications on this page.</p> }
+@foreach(var n in Model)
+{
+<div class="card p-3 mb-3"><h5>@n.Title @if (!n.IsRead) { <span class="badge bg-primary">New</span> }</h5><p>@n.Message</p><small>@n.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</small>
+@if (!n.IsRead) { <form asp-action="Read" method="post"><input type="hidden" name="notificationId" value="@n.NotificationId" /><button class="btn btn-outline-primary btn-sm">Mark as read</button></form> }
+</div>
+}
+<div class="d-flex gap-3">
+@if (page > 1) { <a asp-action="Index" asp-route-page="@(page-1)" asp-route-unreadOnly="@unreadOnly">Previous</a> }
+@if (Model.Count == 20) { <a asp-action="Index" asp-route-page="@(page+1)" asp-route-unreadOnly="@unreadOnly">Next</a> }
+</div></main>

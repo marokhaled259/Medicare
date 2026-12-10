@@ -1,0 +1,15 @@
+@model IEnumerable<MediCare.Services.DTOs.Doctors.DoctorVacationDto>
+@{ ViewData["Title"] = "Vacations"; }
+<main class="container py-4"><h1>Vacations</h1>@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form asp-action="AddVacation" method="post" class="card p-4 mb-4"><h4>Add vacation</h4>
+<label>From<input class="form-control" name="StartDate" type="date" required /></label>
+<label>To<input class="form-control" name="EndDate" type="date" required /></label>
+<label>Reason<input class="form-control" name="Reason" maxlength="300" /></label>
+<button class="btn btn-brand mt-3">Add vacation</button></form>
+@foreach(var v in Model ?? Enumerable.Empty<MediCare.Services.DTOs.Doctors.DoctorVacationDto>())
+{
+<div class="card p-3 mb-2"><b>@v.StartDate.ToString("yyyy-MM-dd") – @v.EndDate.ToString("yyyy-MM-dd")</b><span>@v.Reason · @(v.IsActive ? "Active" : "Inactive")</span>
+<form asp-action="DeleteVacation" method="post"><input type="hidden" name="id" value="@v.DoctorVacationId" /><button class="btn btn-outline-danger">Remove</button></form></div>
+}
+</main>
