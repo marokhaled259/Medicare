@@ -46,6 +46,10 @@
                         {
                             <a asp-controller="Doctor" asp-action="Dashboard" role="menuitem">Doctor dashboard</a>
                         }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Admin" asp-action="Index" role="menuitem">Admin dashboard</a>
+                        }
                         <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" role="menuitem">Sign out</button></form>
                     </div>
                 </div>

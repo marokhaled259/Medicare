@@ -1,0 +1,13 @@
+@model MediCare.Services.DTOs.Dashboard.AdminDashboardDto
+@{ ViewData["Title"] = "Dashboard"; Layout = "_AdminLayout"; }
+<h1>Dashboard</h1>
+<div class="ad-cards">
+<div class="ad-card"><span>Patients</span><b>@Model.TotalPatients</b></div>
+<div class="ad-card"><span>Active doctors</span><b>@Model.ActiveDoctors</b></div>
+<div class="ad-card ad-warn"><span>Pending doctor approvals</span><b>@Model.PendingDoctors</b><a asp-controller="UserManagement" asp-action="PendingDoctors">Review</a></div>
+<div class="ad-card"><span>Today's appointments</span><b>@Model.TodayAppointments</b></div>
+<div class="ad-card"><span>Completed appointments</span><b>@Model.CompletedAppointments</b></div>
+<div class="ad-card"><span>Monthly completed visit revenue</span><b>@Model.MonthlyRevenue.ToString("N2") @Model.Currency</b></div>
+<div class="ad-card"><span>Total completed visit revenue</span><b>@Model.TotalRevenue.ToString("N2") @Model.Currency</b></div>
+<div class="ad-card"><span>Completion rate</span><b>@Model.CompletionRate.ToString("N1")%</b></div>
+</div>
