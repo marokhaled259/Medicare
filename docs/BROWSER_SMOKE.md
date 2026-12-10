@@ -1,0 +1,5 @@
+# Isolated browser smoke
+
+The browser workflow provisions an ephemeral SQL Server Developer container bound only to loopback, uses generated per-run credentials (masked), applies existing migrations, starts the Development demo over localhost HTTPS, and checks desktop/mobile page widths, dark/light theme and persistence, and a real SignalR event after booking from another authenticated browser session. No existing DB, Azure, SendGrid or Twilio account is used. The browser certificate exception is scoped to the disposable test context, not a recommendation to disable local or production HTTPS checks. The test requires available GitHub-hosted runner quota and package/CDN access; no paid resources or deployment are configured. This is a limited browser smoke suite, not full responsive/accessibility or booking acceptance. Check actual workflow results before marking passed.
+
+References: Microsoft SQL Server container quickstart (https://learn.microsoft.com/sql/linux/quickstart-install-connect-docker); Playwright Python installation (https://playwright.dev/python/docs/intro).
