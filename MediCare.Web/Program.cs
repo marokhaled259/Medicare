@@ -247,6 +247,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddScoped<CoreServices.AdminAnalyticsService>();
 var app = builder.Build();
 
 // ========================================
