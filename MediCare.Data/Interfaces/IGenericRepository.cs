@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
 using System.Linq.Expressions;
 
 namespace MediCare.Data.Interfaces
@@ -41,5 +43,6 @@ namespace MediCare.Data.Interfaces
 
         // Delete Multiple Entities
         void RemoveRange(IEnumerable<T> entities);
+        IQueryable<T> Query();
     }
 }
