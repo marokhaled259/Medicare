@@ -206,6 +206,20 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// Optional Google OAuth sign-in (enabled when Authentication:Google:ClientId & ClientSecret are configured)
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    builder.Services.AddAuthentication().AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.CallbackPath = "/signin-google";
+        options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
+    });
+}
+
 // ========================================
 // Cookie Settings
 // ========================================

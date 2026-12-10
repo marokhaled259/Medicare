@@ -17,6 +17,8 @@
   <ItemGroup>
     <!-- Free (MIT) JWT bearer authentication for front-ends on another domain -->
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <!-- Free (MIT) Google OAuth sign-in -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

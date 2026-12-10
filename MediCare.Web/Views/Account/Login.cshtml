@@ -1,5 +1,10 @@
 @model MediCare.Services.DTOs.Auth.LoginDto
-@{ ViewData["Title"] = "Sign in"; ViewData["Auth"] = true; }
+@inject Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider AuthSchemes
+@{
+    ViewData["Title"] = "Sign in";
+    ViewData["Auth"] = true;
+    var hasGoogle = (await AuthSchemes.GetSchemeAsync("Google")) != null;
+}
 <main class="auth-main">
   <a class="auth-logo" asp-controller="Home" asp-action="Index">
     <i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill="#fff" stroke="none"/><path d="M5 12h4l1.5-2.5 2 5L14.5 12H19" stroke="#2563eb"/></svg></i>
@@ -42,6 +47,18 @@
 
       <button class="auth-go" type="submit">Sign in</button>
     </form>
+
+    @if (hasGoogle)
+    {
+      <div class="auth-divider"><span>or</span></div>
+      <form asp-action="ExternalLogin" asp-route-returnUrl="@(ViewData["ReturnUrl"])" method="post" class="m-0">
+        <input type="hidden" name="provider" value="Google" />
+        <button type="submit" class="auth-google">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3.02c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.1-6.7-4.93H1.3v3.11A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.29A7.2 7.2 0 0 1 4.92 12c0-.79.14-1.56.38-2.29V6.6H1.3a12 12 0 0 0 0 10.8l4-3.11z"/><path fill="#EA4335" d="M12 4.78c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.6l4 3.11c.94-2.83 3.58-4.93 6.7-4.93z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+      </form>
+    }
 
     <div class="auth-divider"><span>New to MediCare?</span></div>
     <div class="auth-alt-actions">
