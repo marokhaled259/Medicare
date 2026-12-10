@@ -30,7 +30,7 @@ namespace MediCare.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RegisterPatient(RegisterPatientDto dto)
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account-mail")]        public async Task<IActionResult> RegisterPatient(RegisterPatientDto dto)
         {
             if (!ModelState.IsValid)
                 return View(dto);
@@ -42,7 +42,7 @@ namespace MediCare.Web.Controllers
                 return View(dto);
             }
 
-            // TODO: Sending an email
+            await HttpContext.RequestServices.GetRequiredService<MediCare.Web.Security.AccountEmailLinks>().SendConfirmationAsync(dto.Email);
             TempData["Success"] = result.Message;
             return RedirectToAction(nameof(Login));
         }
@@ -60,7 +60,7 @@ namespace MediCare.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RegisterDoctor(RegisterDoctorDto dto)
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account-mail")]        public async Task<IActionResult> RegisterDoctor(RegisterDoctorDto dto)
         {
             if (!ModelState.IsValid)
             {
@@ -76,6 +76,7 @@ namespace MediCare.Web.Controllers
                 return View(dto);
             }
 
+            await HttpContext.RequestServices.GetRequiredService<MediCare.Web.Security.AccountEmailLinks>().SendConfirmationAsync(dto.Email);
             TempData["Success"] = result.Message;
             return RedirectToAction(nameof(Login));
         }
@@ -93,7 +94,7 @@ namespace MediCare.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginDto dto, string? returnUrl = null)
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account-mail")]        public async Task<IActionResult> Login(LoginDto dto, string? returnUrl = null)
         {
             if (!ModelState.IsValid)
                 return View(dto);
@@ -149,14 +150,14 @@ namespace MediCare.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account-mail")]        public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
         {
             if (!ModelState.IsValid)
                 return View(dto);
 
             var result = await _authService.GeneratePasswordResetTokenAsync(dto);
 
-            // TODO: sending the forgot password email
+            if (result.IsSuccess) await HttpContext.RequestServices.GetRequiredService<MediCare.Web.Security.AccountEmailLinks>().SendPasswordResetAsync(dto.Email, result.Data);
             TempData["Success"] = "If your email is registered, a password reset link has been sent.";
             return RedirectToAction(nameof(Login));
         }
@@ -173,7 +174,7 @@ namespace MediCare.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account-mail")]        public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
         {
             if (!ModelState.IsValid)
                 return View(dto);

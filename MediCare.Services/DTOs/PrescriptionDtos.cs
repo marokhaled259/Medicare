@@ -8,13 +8,13 @@ public class PrescriptionItemInputDto
     [Required, MaxLength(100)] public string Dosage { get; set; } = string.Empty;
     [Required, MaxLength(100)] public string Frequency { get; set; } = string.Empty;
     [Required, MaxLength(100)] public string Duration { get; set; } = string.Empty;
-    public string? Instructions { get; set; }
+    [MaxLength(1000)] public string? Instructions { get; set; }
 }
 
 public class CreatePrescriptionDto
 {
     [Required] public int MedicalRecordId { get; set; }
-    public string? Notes { get; set; }
+    [MaxLength(2000)] public string? Notes { get; set; }
     [Required, MinLength(1)] public List<PrescriptionItemInputDto> Items { get; set; } = new();
 }
 

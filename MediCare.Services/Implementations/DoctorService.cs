@@ -11,13 +11,15 @@ namespace MediCare.Services.Implementations
 {
     public class DoctorService : MediCare.Services.Interfaces.IDoctorService
     {
+        private readonly MediCare.Services.IFileService _secureFiles;
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly UserManager<ApplicationUser> _userManager;
 
 		public DoctorService(
 			IUnitOfWork unitOfWork,
-			UserManager<ApplicationUser> userManager)
+			UserManager<ApplicationUser> userManager, MediCare.Services.IFileService secureFiles)
 		{
+            _secureFiles = secureFiles;
 			_unitOfWork = unitOfWork;
 			_userManager = userManager;
 		}
@@ -132,7 +134,9 @@ namespace MediCare.Services.Implementations
 
 			// Update  ApplicationUser
 			user.FullName = dto.FullName.Trim();
-			user.PhoneNumber = dto.PhoneNumber.Trim();
+			if (!string.Equals(user.PhoneNumber, dto.PhoneNumber.Trim(), StringComparison.Ordinal))
+                user.PhoneNumberConfirmed = false;
+            user.PhoneNumber = dto.PhoneNumber.Trim();
 			user.UpdatedAt = DateTime.UtcNow;
 			await _userManager.UpdateAsync(user);
 
@@ -164,7 +168,7 @@ namespace MediCare.Services.Implementations
 			if (dto.CertificateFile == null || dto.CertificateFile.Length == 0)
 				return ServiceResult<DoctorCertificateDto>.Failure("Certificate file is required.");
 
-			var filePath = await SaveFileAsync(dto.CertificateFile, webRootPath, "uploads/doctors/certificates");
+			var filePath = (await _secureFiles.SaveAsync(dto.CertificateFile, "certificates")).RelativePath;
 
 			var certificate = new DoctorCertificate
 			{
@@ -219,20 +223,8 @@ namespace MediCare.Services.Implementations
 				certs.Select(MapCertificateToDto).ToList());
 		}
 
-		private static async Task<string> SaveFileAsync(IFormFile file, string webRootPath, string relativeFolder)
-		{
-			var uploadsFolder = Path.Combine(webRootPath, relativeFolder);
-			if (!Directory.Exists(uploadsFolder))
-				Directory.CreateDirectory(uploadsFolder);
-
-			var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
-			var fullPath = Path.Combine(uploadsFolder, uniqueFileName);
-
-			using var stream = new FileStream(fullPath, FileMode.Create);
-			await file.CopyToAsync(stream);
-
-			return $"/{relativeFolder}/{uniqueFileName}";
-		}
+		private static Task<string> SaveFileAsync(IFormFile file, string webRootPath, string relativeFolder) =>
+            MediCare.Services.Security.SafePublicImage.SaveAsync(file, webRootPath, relativeFolder);
 
 		private static DoctorDto MapToDto(
 			Doctor d,
@@ -266,7 +258,7 @@ namespace MediCare.Services.Implementations
 			DoctorId = c.DoctorId,
 			CertificateName = c.CertificateName,
 			IssuingOrganization = c.IssuingOrganization,
-			FilePath = c.FilePath,
+			FilePath = $"/api/certificates/{c.CertificateId}/download",
 			IssueDate = c.IssueDate,
 			ExpiryDate = c.ExpiryDate,
 			IsVerified = c.IsVerified,

@@ -40,8 +40,8 @@ public class NotificationService(
 
             var channels = new List<NotificationChannel>();
             if (pref.EnableInApp) channels.Add(NotificationChannel.InApp);
-            if (pref.EnableEmail && !string.IsNullOrWhiteSpace(user.Email)) channels.Add(NotificationChannel.Email);
-            if (pref.EnableSMS && !string.IsNullOrWhiteSpace(user.PhoneNumber)) channels.Add(NotificationChannel.SMS);
+            if (pref.EnableEmail && user.EmailConfirmed && !string.IsNullOrWhiteSpace(user.Email)) channels.Add(NotificationChannel.Email);
+            if (pref.EnableSMS && user.PhoneNumberConfirmed && !string.IsNullOrWhiteSpace(user.PhoneNumber)) channels.Add(NotificationChannel.SMS);
             if (channels.Count == 0) return;
 
             var notifications = channels.Select(c => new Notification
@@ -115,13 +115,35 @@ public class NotificationService(
 
     public async Task<int> RetryFailedAsync(CancellationToken ct = default)
     {
-        var failed = await db.Notifications.Include(n => n.User)
+        await using var retryLock = await MediCare.Services.Security.SqlNotificationLock.TryAcquireAsync(db, "MediCare.NotificationRetry", ct);
+        if (retryLock == null) return 0;
+        var failed = await db.Notifications.Include(n => n.User).ThenInclude(u => u.NotificationPreference)
             .Where(n => n.Status == NotificationStatus.Failed && n.RetryCount < MaxRetries)
             .OrderBy(n => n.CreatedAt).Take(50)
             .ToListAsync(ct);
 
         foreach (var n in failed)
+            {
+            var pref = n.User.NotificationPreference ?? new NotificationPreference { UserId = n.UserId };
+            var allowed = n.User.IsActive && IsTypeEnabled(pref, n.Type) && (n.Channel switch
+            {
+                NotificationChannel.InApp => pref.EnableInApp,
+                NotificationChannel.Email => pref.EnableEmail && n.User.EmailConfirmed,
+                NotificationChannel.SMS => pref.EnableSMS && n.User.PhoneNumberConfirmed,
+                _ => false
+            });
+            if (!allowed) { n.RetryCount = MaxRetries; n.ErrorMessage = "Delivery disabled by account or preferences."; continue; }
+            if (n.Type == NotificationType.AppointmentReminder && n.AppointmentId.HasValue)
+            {
+                var appointment = await db.Appointments.AsNoTracking().SingleOrDefaultAsync(a => a.AppointmentId == n.AppointmentId, ct);
+                var start = appointment == null ? null : MediCare.Services.Security.ClinicClock.AppointmentUtc(appointment.AppointmentDate, appointment.StartTime);
+                if (appointment == null || appointment.Status != AppointmentStatus.Confirmed || !start.HasValue || start.Value <= DateTime.UtcNow ||
+                    (n.Message != MediCare.Services.Security.ClinicClock.ReminderMessage(appointment.AppointmentDate, appointment.StartTime) &&
+                    n.Message != MediCare.Services.Security.ClinicClock.LegacyReminderMessage(appointment.AppointmentDate, appointment.StartTime)))
+                { n.RetryCount = MaxRetries; n.ErrorMessage = "Appointment reminder no longer applicable."; continue; }
+            }
             await DispatchAsync(n, n.User, ct);
+        }
 
         await db.SaveChangesAsync(ct);
         return failed.Count(n => n.Status == NotificationStatus.Sent);
@@ -155,7 +177,7 @@ public class NotificationService(
     {
         n.Status = NotificationStatus.Failed;
         n.RetryCount++;
-        n.ErrorMessage = error;
+        n.ErrorMessage = string.IsNullOrEmpty(error) ? "Delivery failed." : "Delivery failed; check provider configuration.";
     }
 
     private static bool IsTypeEnabled(NotificationPreference p, NotificationType type) => type switch

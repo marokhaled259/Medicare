@@ -51,8 +51,7 @@ public class SmsService(HttpClient http, IOptions<TwilioSettings> options, ILogg
             using var response = await http.SendAsync(request, ct);
             if (response.IsSuccessStatusCode) return DeliveryResult.Ok();
 
-            var error = await response.Content.ReadAsStringAsync(ct);
-            logger.LogWarning("Twilio returned {Status}: {Error}", (int)response.StatusCode, error);
+            logger.LogWarning("Twilio returned HTTP {Status}", (int)response.StatusCode);
             return DeliveryResult.Fail($"Twilio error {(int)response.StatusCode}");
         }
         catch (Exception ex)

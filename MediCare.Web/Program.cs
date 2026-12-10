@@ -186,7 +186,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(
         options.Lockout.DefaultLockoutTimeSpan =
             TimeSpan.FromMinutes(5);
 
-        options.SignIn.RequireConfirmedEmail = false;
+        options.SignIn.RequireConfirmedEmail = builder.Configuration.GetValue<bool>("Authentication:RequireConfirmedEmail");
     })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
@@ -245,7 +245,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 // MVC Services
 // ========================================
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o => o.Filters.Add<MediCare.Web.Security.ApiServiceExceptionFilter>());
+MediCare.Web.Security.BackendCompletionRegistration.AddBackendCompletion(builder.Services);
+builder.Services.Configure<Microsoft.AspNetCore.Identity.DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(2));
 
 builder.Services.AddScoped<CoreServices.AdminAnalyticsService>();
 var app = builder.Build();
@@ -291,11 +293,24 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Prevent direct access to legacy certificate uploads. Use the authorized download API.
+app.Use(async (ctx, next) =>
+{
+    if (ctx.Request.Path.StartsWithSegments("/uploads/doctors/certificates", StringComparison.OrdinalIgnoreCase) ||
+        ctx.Request.Path.StartsWithSegments("/SecureFiles", StringComparison.OrdinalIgnoreCase))
+    {
+        ctx.Response.StatusCode = 404;
+        return;
+    }
+    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    await next();
+});
 app.UseStaticFiles();
 
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseRateLimiter();
 
 app.UseAuthorization();
 

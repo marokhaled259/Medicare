@@ -50,8 +50,7 @@ public class EmailService(HttpClient http, IOptions<SendGridSettings> options, I
             using var response = await http.SendAsync(request, ct);
             if (response.IsSuccessStatusCode) return DeliveryResult.Ok();
 
-            var error = await response.Content.ReadAsStringAsync(ct);
-            logger.LogWarning("SendGrid returned {Status}: {Error}", (int)response.StatusCode, error);
+            logger.LogWarning("SendGrid returned HTTP {Status}", (int)response.StatusCode);
             return DeliveryResult.Fail($"SendGrid error {(int)response.StatusCode}");
         }
         catch (Exception ex)
