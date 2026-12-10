@@ -16,7 +16,7 @@
 <button class="btn btn-brand">Save changes</button></form>
 <form asp-action="FollowUp" asp-route-id="@r.MedicalRecordId" method="post" class="mt-3">
 <label>Follow-up required<select name="RequiresFollowUp" class="form-select"><option value="true" selected="@r.RequiresFollowUp">Yes</option><option value="false" selected="@(!r.RequiresFollowUp)">No</option></select></label>
-<label>Follow-up date<input name="FollowUpDate" type="date" value="@(r.FollowUpDate?.ToString("yyyy-MM-dd"))" class="form-control" /></label>
+<label>Follow-up date<input name="FollowUpDate" type="date" min="@(MediCare.Services.Security.ClinicClock.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" value="@(r.FollowUpDate?.ToString("yyyy-MM-dd"))" class="form-control" /></label>
 <button class="btn btn-outline-primary">Save follow-up</button></form>
 }
 else

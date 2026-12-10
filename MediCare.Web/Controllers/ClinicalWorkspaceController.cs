@@ -36,7 +36,7 @@ public class ClinicalWorkspaceController(IMedicalRecordService records, IPrescri
     [HttpPost, Authorize(Roles = "Doctor")]
     public async Task<IActionResult> Create(CreateMedicalRecordDto dto)
     {
-        if (!ModelState.IsValid) { TempData["Error"] = "Please enter a valid diagnosis and visit details."; return RedirectToAction(nameof(Visit), new { appointmentId = dto.AppointmentId }); }
+        if (!ModelState.IsValid || (dto.RequiresFollowUp && (!dto.FollowUpDate.HasValue || dto.FollowUpDate.Value < MediCare.Services.Security.ClinicClock.Today))) { TempData["Error"] = "Enter a valid diagnosis and, if required, a follow-up date that is today or later."; return RedirectToAction(nameof(Visit), new { appointmentId = dto.AppointmentId }); }
         try
         {
             var r = await records.CreateAsync(dto, User.ToContext());
@@ -64,8 +64,20 @@ public class ClinicalWorkspaceController(IMedicalRecordService records, IPrescri
     [HttpPost, Authorize(Roles = "Doctor")]
     public async Task<IActionResult> FollowUp(int id, FollowUpDto dto)
     {
-        if (!ModelState.IsValid) TempData["Error"] = "Invalid follow-up date.";
-        else { await records.SetFollowUpAsync(id, dto, User.ToContext()); TempData["Success"] = "Follow-up updated."; }
+        if (!ModelState.IsValid || (dto.RequiresFollowUp && (!dto.FollowUpDate.HasValue || dto.FollowUpDate.Value < MediCare.Services.Security.ClinicClock.Today)))
+            TempData["Error"] = "Select a follow-up date that is today or later (Egypt time).";
+        else
+        {
+            try
+            {
+                await records.SetFollowUpAsync(id, dto, User.ToContext());
+                TempData["Success"] = "Follow-up updated.";
+            }
+            catch (BadRequestException)
+            {
+                TempData["Error"] = "Invalid follow-up date. Please check the selected date.";
+            }
+        }
         return RedirectToAction(nameof(Details), new { id });
     }
 
