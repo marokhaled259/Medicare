@@ -152,7 +152,7 @@ public class FeatureRegressionTests
         await db.SaveChangesAsync();
         var notifications = new FakeNotificationService();
         var service = new MediCare.Services.Implementations.AppointmentService(new InMemoryUnitOfWork(db), users, notifications, NullLogger<MediCare.Services.Implementations.AppointmentService>.Instance);
-        var move = new RescheduleAppointmentDto { AppointmentId = s.AppointmentId, NewAppointmentDate = date, NewStartTime = new TimeOnly(10, 0) };
+        var move = new MediCare.Services.DTOs.Appointments.RescheduleAppointmentDto { AppointmentId = s.AppointmentId, NewAppointmentDate = date, NewStartTime = new TimeOnly(10, 0) };
         Assert.False((await service.RescheduleAppointmentAsync(move, s.OtherPatientUserId)).IsSuccess);
         var moved = await service.RescheduleAppointmentAsync(move, s.PatientUserId);
         Assert.True(moved.IsSuccess, moved.Message);
