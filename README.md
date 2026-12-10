@@ -92,6 +92,10 @@ dotnet test MediCare.Tests
 
 The developer reported 46/46 tests passing on the integrated local setup on 2026-12-10. A previous run encountered a transient database save failure; if it recurs, investigate the SQL inner exception and test isolation rather than skipping assertions.
 
+## Local verification and handoff
+
+The developer subsequently reported **39/39 HTTP smoke checks passing**, with no failures, on the merged local demo setup. See [local verification](docs/LOCAL_VERIFICATION.md), [user manual](docs/USER_MANUAL.md), and [team handoff](docs/TEAM_HANDOFF.md). The 46 automated tests and 39 HTTP checks are separate suites, not proof of complete end-to-end coverage.
+
 ## Configuration and deployment
 
 Production configuration must be supplied through environment variables or an approved secret store, not source control. See [release and smoke-test checklist](docs/RELEASE_CHECKLIST.md) for configuration keys and outstanding verification. Cloud deployment, production security review and external provider end-to-end testing are separate from the local demo.

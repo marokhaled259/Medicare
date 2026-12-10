@@ -9,7 +9,9 @@ Verified by developer screenshots or reports:
 - Doctor dashboard and calendar displaying a stored visit.
 - Patient booking and doctor confirmation.
 - Medical record creation.
-- 46/46 automated tests on the existing local test setup.
+- 46/46 automated tests on the existing local test setup (developer report).
+- 39/39 local HTTP smoke checks, 0 failed (developer terminal screenshot, 2026-12-10; PR #8).
+- GitHub Actions [master run 48497915857](https://github.com/marokhaled259/Medicare/actions/runs/48497915857) completed successfully: isolated test filter, build and publish checks. The CI run is not the complete local SQL suite.
 
 The final follow-up date validation and responsive polish were committed, but all interaction paths have not been independently re-tested. A green automated suite does not certify all browser workflows.
 
