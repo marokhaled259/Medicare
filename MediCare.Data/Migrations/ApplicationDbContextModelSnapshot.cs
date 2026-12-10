@@ -13,6 +13,7 @@ namespace MediCare.Data.Migrations
     [DbContext(typeof(ApplicationDbContext))]
     partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     {
+        /// <inheritdoc />
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
@@ -175,6 +176,92 @@ namespace MediCare.Data.Migrations
 
                             t.HasCheckConstraint("CK_Appointments_Type", "[Type] IN (0, 1)");
                         });
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.Branch", b =>
+                {
+                    b.Property<int>("BranchId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BranchId"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ClosedDays")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<TimeOnly?>("ClosingTime")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Is24Hours")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<TimeOnly?>("OpeningTime")
+                        .HasColumnType("time");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WorkingDays")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("BranchId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("City", "IsActive");
+
+                    b.ToTable("Branches", (string)null);
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.BranchSpecialization", b =>
+                {
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SpecializationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("BranchId", "SpecializationId");
+
+                    b.HasIndex("SpecializationId");
+
+                    b.ToTable("BranchSpecializations", (string)null);
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.ClinicSetting", b =>
@@ -1061,6 +1148,25 @@ namespace MediCare.Data.Migrations
                     b.Navigation("Patient");
                 });
 
+            modelBuilder.Entity("MediCare.Data.Entities.BranchSpecialization", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.Branch", "Branch")
+                        .WithMany("BranchSpecializations")
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MediCare.Data.Entities.Specialization", "Specialization")
+                        .WithMany()
+                        .HasForeignKey("SpecializationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Specialization");
+                });
+
             modelBuilder.Entity("MediCare.Data.Entities.ClinicSetting", b =>
                 {
                     b.HasOne("MediCare.Data.Entities.ApplicationUser", "UpdatedByUser")
@@ -1300,6 +1406,11 @@ namespace MediCare.Data.Migrations
                     b.Navigation("MedicalRecord");
 
                     b.Navigation("Notifications");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.Branch", b =>
+                {
+                    b.Navigation("BranchSpecializations");
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.Doctor", b =>

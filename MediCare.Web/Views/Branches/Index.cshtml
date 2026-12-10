@@ -1,0 +1,24 @@
+@model IEnumerable<MediCare.Web.ViewModels.BranchViewModel>
+@{ ViewData["Title"] = "Find a MediCare Clinic Near You"; ViewData["Wide"] = true; }
+@section Styles { <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"> }
+<main class="mc-page"><div class="mc-wrap">
+  <h1 class="mc-title">Find a MediCare Clinic Near You</h1>
+  <p class="mc-sub">Explore configured clinic branches. Demo locations are illustrative, not actual healthcare facilities.</p>
+  <form class="loc-search" id="lf" role="search">
+    <label class="loc-in"><svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lq" placeholder="Enter city, area, or branch name…" aria-label="Search branches" autocomplete="off"></label>
+    <button class="loc-btn loc-btn-p" type="submit"><svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</button>
+    <button class="loc-btn loc-btn-o" type="button" id="ldetect"><svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Detect My Location</button>
+  </form>
+  <div class="loc-chips" id="lchips"></div>
+  @if (!Model.Any()) { <p class="alert alert-info">No active clinic branches have been configured.</p> }
+  <div class="loc-grid">
+    <div class="loc-mapw" id="mapw"><div id="map"></div></div>
+    <aside class="loc-side"><p class="loc-stat" id="lstat" aria-live="polite"></p><div class="loc-list" id="llist"></div></aside>
+  </div>
+</div></main>
+@section Scripts {
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script>window.MEDICARE_BRANCHES = @Json.Serialize(Model);</script>
+  <script src="~/js/locator.js" asp-append-version="true"></script>
+  <script>MediCareLocator.init(window.MEDICARE_BRANCHES);</script>
+}

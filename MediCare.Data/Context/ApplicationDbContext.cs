@@ -47,6 +47,9 @@ namespace MediCare.Data.Context
 
         public DbSet<NotificationPreference> NotificationPreferences { get; set; } = null!;
 
+        public DbSet<Branch> Branches { get; set; } = null!;
+        public DbSet<BranchSpecialization> BranchSpecializations { get; set; } = null!;
+
         // System Settings
         public DbSet<ClinicSetting> ClinicSettings { get; set; } = null!;
 
