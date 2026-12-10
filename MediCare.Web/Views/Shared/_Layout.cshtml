@@ -40,6 +40,7 @@
                         {
                             <a asp-controller="Appointments" asp-action="Index" role="menuitem">My appointments</a>
                             <a asp-controller="MyPrescriptions" asp-action="Index" role="menuitem">My prescriptions</a>
+                            <a asp-controller="ClinicalWorkspace" asp-action="History" role="menuitem">Medical history</a>
                             <a asp-controller="Patient" asp-action="Profile" role="menuitem">Profile settings</a>
                         }
                         @if (User.IsInRole("Doctor"))

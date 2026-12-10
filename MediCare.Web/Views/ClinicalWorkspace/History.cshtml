@@ -1,0 +1,10 @@
+@model IEnumerable<MediCare.Services.DTOs.MedicalRecordSummaryDto>
+@{ ViewData["Title"] = "Medical history"; }
+<main class="container py-4"><h1>Medical history</h1>
+@if (!Model.Any()) { <p class="text-secondary">No medical records yet.</p> }
+@foreach(var r in Model)
+{
+<div class="card p-3 mb-3"><h4>@r.DoctorName</h4><p>@r.AppointmentDate.ToString("dd MMM yyyy") · @r.Diagnosis</p>
+<a asp-action="Details" asp-route-id="@r.MedicalRecordId">View medical record</a></div>
+}
+</main>

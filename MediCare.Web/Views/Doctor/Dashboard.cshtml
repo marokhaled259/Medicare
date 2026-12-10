@@ -34,6 +34,10 @@
         {
             <form asp-action="SetStatus" method="post"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Completed" /><button class="btn btn-outline-primary btn-sm">Complete</button></form>
         }
+        @if (a.Status is AppointmentStatus.InProgress or AppointmentStatus.Completed)
+        {
+            <a class="btn btn-outline-primary btn-sm" asp-controller="ClinicalWorkspace" asp-action="Visit" asp-route-appointmentId="@a.AppointmentId">Medical record</a>
+        }
         </td></tr>
     }
     @if (!rows.Any()) { <tr><td colspan="5" class="p-4 text-secondary">No appointments yet.</td></tr> }
