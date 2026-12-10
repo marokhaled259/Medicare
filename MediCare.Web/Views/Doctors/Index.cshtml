@@ -1,20 +1,70 @@
 @model MediCare.Web.ViewModels.DoctorListViewModel
-@{ ViewData["Title"] = "All Doctors"; var shown = !string.IsNullOrEmpty(Model.Query) ? Model.Query : Model.Specialty; }
-<main class="mc-page"><div class="mc-wrap">
-  <h1 class="mc-title">All Doctors</h1>
-  @if (!string.IsNullOrEmpty(shown))
-  {
-      <p class="mc-sub">Showing results for “@shown”. <a asp-action="Index" asp-route-q="" asp-route-specialty="">Clear filter</a></p>
-  }
-  <div class="mc-grid">
-    @foreach (var d in Model.Doctors) { <partial name="_DoctorCard" model="d" /> }
-    @if (!Model.Doctors.Any()) { <p class="mc-empty">No doctors match your search. Try another specialty or city.</p> }
-  </div>
-  @if (Model.PageNumber > 1 || Model.HasNextPage)
-  {
-    <div class="mc-pager">
-      @if (Model.PageNumber > 1) { <a class="mc-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-specialty="@Model.Specialty" asp-route-page="@(Model.PageNumber - 1)">Previous</a> }
-      @if (Model.HasNextPage) { <a class="mc-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-specialty="@Model.Specialty" asp-route-page="@(Model.PageNumber + 1)">Next</a> }
+@{
+    ViewData["Title"] = "All Doctors";
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Query)
+        || !string.IsNullOrWhiteSpace(Model.Specialty)
+        || !string.IsNullOrWhiteSpace(Model.City);
+}
+<main class="mc-page">
+    <div class="mc-wrap">
+        <div class="mc-section-head mb-3">
+            <div>
+                <h1 class="mc-title">All Doctors</h1>
+                <p class="mc-sub">@Model.TotalCount @(Model.TotalCount == 1 ? "specialist" : "specialists") available</p>
+            </div>
+        </div>
+
+        <form method="get" asp-action="Index" class="card p-3 mb-4" role="search">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label for="docQ" class="form-label small fw-semibold mb-1">Search</label>
+                    <input id="docQ" name="q" value="@Model.Query" class="form-control" placeholder="Doctor name or bio…" autocomplete="off" />
+                </div>
+                <div class="col-md-3">
+                    <label for="docSpec" class="form-label small fw-semibold mb-1">Specialty</label>
+                    <select id="docSpec" name="specialty" class="form-select">
+                        <option value="">All specialties</option>
+                        @foreach (var spec in Model.Specializations)
+                        {
+                            <option value="@spec" selected="@string.Equals(Model.Specialty, spec, StringComparison.OrdinalIgnoreCase)">@spec</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="docCity" class="form-label small fw-semibold mb-1">City</label>
+                    <input id="docCity" name="city" value="@Model.City" class="form-control" placeholder="e.g. Cairo, Alexandria" autocomplete="off" />
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-brand flex-grow-1"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+                    @if (hasFilters)
+                    {
+                        <a class="btn btn-outline-secondary" asp-action="Index" title="Clear filters" aria-label="Clear filters"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+                    }
+                </div>
+            </div>
+        </form>
+
+        <div class="mc-grid">
+            @foreach (var d in Model.Doctors) { <partial name="_DoctorCard" model="d" /> }
+            @if (!Model.Doctors.Any())
+            {
+                <p class="mc-empty">No doctors match your filters. <a asp-action="Index">Show all doctors</a>.</p>
+            }
+        </div>
+
+        @if (Model.PageNumber > 1 || Model.HasNextPage)
+        {
+            <div class="mc-pager">
+                @if (Model.PageNumber > 1)
+                {
+                    <a class="mc-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-specialty="@Model.Specialty" asp-route-city="@Model.City" asp-route-page="@(Model.PageNumber - 1)">Previous</a>
+                }
+                <span class="text-secondary small">Page @Model.PageNumber</span>
+                @if (Model.HasNextPage)
+                {
+                    <a class="mc-link" asp-action="Index" asp-route-q="@Model.Query" asp-route-specialty="@Model.Specialty" asp-route-city="@Model.City" asp-route-page="@(Model.PageNumber + 1)">Next</a>
+                }
+            </div>
+        }
     </div>
-  }
-</div></main>
+</main>

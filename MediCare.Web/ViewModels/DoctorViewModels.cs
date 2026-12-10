@@ -40,8 +40,11 @@ public class DoctorListViewModel
 {
     public int PageNumber { get; set; } = 1;
     public bool HasNextPage { get; set; }
+    public int TotalCount { get; set; }
     public string? Query { get; set; }
     public string? Specialty { get; set; }
+    public string? City { get; set; }
+    public List<string> Specializations { get; set; } = new();
     public List<DoctorCardViewModel> Doctors { get; set; } = new();
 }
 

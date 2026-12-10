@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using MediCare.Services.Interfaces;
 using MediCare.Services.DTOs.Appointments;
+using MediCare.Services.DTOs.Specializations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace MediCare.Web.Controllers;
@@ -31,6 +32,32 @@ public class AdminController(IAdminDashboardService dashboard, IAppointmentServi
     {
         var result = await specs.GetAllAsync();
         if (!result.IsSuccess || result.Data == null) return BadRequest(result.Message);
-        return View(result.Data);
+        return View(result.Data.OrderBy(s => s.Name));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateSpecialization(CreateSpecializationDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "Invalid specialization details.";
+            return RedirectToAction(nameof(Specializations));
+        }
+        var result = await specs.CreateAsync(dto);
+        TempData[result.IsSuccess ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Specializations));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateSpecialization(UpdateSpecializationDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "Invalid specialization details.";
+            return RedirectToAction(nameof(Specializations));
+        }
+        var result = await specs.UpdateAsync(dto);
+        TempData[result.IsSuccess ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Specializations));
     }
 }

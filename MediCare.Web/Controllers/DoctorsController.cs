@@ -30,23 +30,47 @@ public class DoctorsController(
         DayOfWeek.Friday
     ];
 
-    public async Task<IActionResult> Index(string? q, string? specialty, int page = 1)
+    public async Task<IActionResult> Index(string? q, string? specialty, string? city, int page = 1)
     {
         if (page < 1 || page > 10000) return BadRequest();
+        var s = await specs.GetAllAsync(activeOnly: true);
+        var activeSpecs = (s.Data ?? Enumerable.Empty<MediCare.Services.DTOs.Specializations.SpecializationDto>())
+            .OrderBy(x => x.Name)
+            .ToList();
+        var specNames = activeSpecs.Select(x => x.Name).ToList();
+
         int? specId = null;
         if (!string.IsNullOrWhiteSpace(specialty))
         {
-            var s = await specs.GetAllAsync(activeOnly: true);
-            specId = s.Data?.FirstOrDefault(x => string.Equals(x.Name, specialty.Trim(), StringComparison.OrdinalIgnoreCase))?.SpecializationId;
-            if (!specId.HasValue) return View(new DoctorListViewModel { Query = q, Specialty = specialty });
+            specId = activeSpecs.FirstOrDefault(x => string.Equals(x.Name, specialty.Trim(), StringComparison.OrdinalIgnoreCase))?.SpecializationId;
+            if (!specId.HasValue)
+            {
+                return View(new DoctorListViewModel
+                {
+                    Query = q,
+                    Specialty = specialty,
+                    City = city,
+                    Specializations = specNames
+                });
+            }
         }
         var currency = await db.ClinicSettings.AsNoTracking().Select(c => c.Currency).FirstOrDefaultAsync() ?? "EGP";
-        var result = await doctors.SearchAsync(new DoctorSearchFilterDto { SearchTerm = q, SpecializationId = specId, PageNumber = page, PageSize = 24 });
+        var result = await doctors.SearchAsync(new DoctorSearchFilterDto
+        {
+            SearchTerm = q,
+            SpecializationId = specId,
+            City = city,
+            PageNumber = page,
+            PageSize = 24
+        });
         return View(new DoctorListViewModel
         {
             Query = q,
             Specialty = specialty,
+            City = city,
+            Specializations = specNames,
             PageNumber = page,
+            TotalCount = result.Data?.TotalCount ?? 0,
             HasNextPage = result.Data?.HasNextPage == true,
             Doctors = result.Data?.Items.Select(d => Card(d, currency)).ToList() ?? new()
         });

@@ -1,5 +1,72 @@
 @model IEnumerable<MediCare.Services.DTOs.Specializations.SpecializationDto>
 @{ ViewData["Title"] = "Specializations"; Layout = "_AdminLayout"; }
-<h1>Specializations</h1><table class="ad-tbl"><thead><tr><th>Name</th><th>Status</th></tr></thead><tbody>
-@foreach(var s in Model) { <tr><td>@s.Name</td><td>@(s.IsActive ? "Active" : "Inactive")</td></tr> }
-</tbody></table>
+<div class="mc-section-head">
+    <div>
+        <div class="mc-eyebrow">CLINIC CATALOG</div>
+        <h1>Specializations</h1>
+        <p class="text-secondary mb-0">Add, rename, or activate medical specialties offered at the clinic.</p>
+    </div>
+</div>
+
+@if (TempData["Success"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+
+<form asp-action="CreateSpecialization" method="post" class="card p-4 mb-4">
+    <h2 class="h5 mb-3">Add specialization</h2>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="newSpecName" class="form-label">Name</label>
+            <input id="newSpecName" name="Name" class="form-control" required maxlength="100" placeholder="e.g. Cardiology" />
+        </div>
+        <div class="col-md-6">
+            <label for="newSpecDesc" class="form-label">Description (optional)</label>
+            <input id="newSpecDesc" name="Description" class="form-control" maxlength="500" placeholder="Short summary of this specialty" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-brand w-100"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add</button>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="ad-tbl">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var s in Model)
+        {
+            var formId = $"specForm-{s.SpecializationId}";
+            <tr>
+                <td>
+                    <input form="@formId" name="Name" value="@s.Name" class="form-control form-control-sm" required maxlength="100" style="min-width:170px;width:100%" aria-label="Specialization name" />
+                </td>
+                <td>
+                    <input form="@formId" name="Description" value="@s.Description" class="form-control form-control-sm" maxlength="500" placeholder="Description" style="min-width:220px;width:100%" aria-label="Specialization description" />
+                </td>
+                <td>
+                    <select form="@formId" name="IsActive" class="form-select form-select-sm" style="min-width:110px" aria-label="Status">
+                        <option value="true" selected="@s.IsActive">Active</option>
+                        <option value="false" selected="@(!s.IsActive)">Inactive</option>
+                    </select>
+                </td>
+                <td>
+                    <form id="@formId" asp-action="UpdateSpecialization" method="post" class="m-0">
+                        <input type="hidden" name="SpecializationId" value="@s.SpecializationId" />
+                        <button type="submit" class="ad-btn">Save</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="4" class="ad-empty">No specializations configured yet.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
