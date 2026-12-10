@@ -159,8 +159,12 @@ builder.Services.AddScoped<
 // ========================================
 
 builder.Services.AddSignalR();
-if (builder.Configuration.GetValue<bool>(
-    "Notifications:EnableBackgroundReminders"))
+// Default to reminders for the isolated local demo only. Explicit configuration
+// overrides the default; the local demo seeder rejects non-local SQL before hosting starts.
+if (MediCare.Web.Security.ReminderActivation.ShouldEnable(
+    builder.Configuration.GetValue<bool?>("Notifications:EnableBackgroundReminders"),
+    builder.Environment.IsDevelopment(),
+    !string.IsNullOrWhiteSpace(builder.Configuration["DemoData:Password"])))
 {
     builder.Services.AddHostedService<
         MediCare.Services.BackgroundServices.AppointmentReminderService>();

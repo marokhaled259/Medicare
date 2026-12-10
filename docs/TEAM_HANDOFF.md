@@ -20,7 +20,7 @@ Use [README](../README.md) and [user manual](USER_MANUAL.md). Pull the current m
 | Scheduling | Book, confirm, reject, cancel and reschedule; verify conflicts, working hours and availability | Partial demonstration; remaining verification pending |
 | Admin and reports | Account approvals and access changes, branches, correct chart data and CSV/PDF/Excel totals | Remaining verification pending |
 | UI and real-time | Mobile layout, dark mode, keyboard access, two authenticated sessions and live notification counts | Remaining verification pending |
-| External notifications | Authorized SendGrid/Twilio sandbox/test recipients, notification preferences and 24h reminder scheduling | Provider configuration and delivery verification pending |
+| External notifications | Authorized SendGrid/Twilio test recipients, notification preferences and 24h reminder scheduling | Mock provider and reminder-cycle tests passed in PR #11; demo worker defaults on; real credentials and delivery verification pending |
 | Deployment (deferred) | Approved Azure App Service, SQL and SignalR service; secure admin provisioning; production secrets and private storage; CI/CD, migration and staged smoke tests | Not deployed |
 
 The original project brief requires Azure; deferral is a team handoff decision, not a waiver of the requirement. The team should also verify requirement-level coverage (including appointment and notification factory patterns) against the original brief. See [release checklist](RELEASE_CHECKLIST.md) and [Azure staging guide](AZURE_DEPLOYMENT.md). Do not expose this student demo as a real medical system.

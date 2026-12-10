@@ -101,3 +101,7 @@ The developer subsequently reported **39/39 HTTP smoke checks passing**, with no
 Production configuration must be supplied through environment variables or an approved secret store, not source control. See [release and smoke-test checklist](docs/RELEASE_CHECKLIST.md) for configuration keys and outstanding verification. Cloud deployment, production security review and external provider end-to-end testing are separate from the local demo.
 
 Integrated code: PR [#6](https://github.com/marokhaled259/Medicare/pull/6), merged into develop.
+
+### Notification setup
+
+Local Development with the optional demo password now defaults to enabling the in-app reminder worker when no explicit override is supplied. The worker runs only while the application is running, starts after 30 seconds, and checks every 15 minutes; it selects confirmed visits within the configured reminder window (default 24 hours). New demo users have external delivery disabled. Use only an isolated fictional local database; never enable live providers for demo accounts. An explicit `Notifications:EnableBackgroundReminders=false` still disables the worker. Production and ordinary development remain opt-in. See [notification setup and verification](docs/NOTIFICATION_SETUP.md) for provider prerequisites and safe testing.
