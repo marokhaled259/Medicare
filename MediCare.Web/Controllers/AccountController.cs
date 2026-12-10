@@ -111,6 +111,8 @@ namespace MediCare.Web.Controllers
                 return Redirect(returnUrl);
 
 
+            if (result.Data == "Admin") return RedirectToAction("Index", "Admin");
+            if (result.Data == "Doctor") return RedirectToAction("Dashboard", "Doctor");
             return RedirectToAction("Index", "Home");
         }
 
