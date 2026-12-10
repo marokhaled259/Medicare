@@ -32,7 +32,7 @@
             <a asp-controller="Admin" asp-action="Specializations" aria-current="@C("Specializations")">Specializations</a>
             <a asp-controller="AdminOperations" asp-action="Settings">Clinic settings</a>
             <a asp-controller="AdminOperations" asp-action="Reports">Revenue reports</a>
-        <a asp-controller="NotificationCenter" asp-action="Index">Notifications</a>
+        <a asp-controller="NotificationCenter" asp-action="Index">Notifications <span class="badge bg-primary" data-unread-count hidden></span></a>
             <a asp-controller="BranchAdmin" asp-action="Index">Branches</a>
         </nav>
         <div class="ad-foot">
@@ -48,6 +48,8 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/medicare-ui.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@10.0.0/dist/browser/signalr.min.js"></script>
+    <script src="~/js/live-notifications.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

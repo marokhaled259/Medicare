@@ -14,6 +14,7 @@
 <small class="text-secondary">Existing appointments remain accessible.</small></form></div></div>
   @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
   @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+  <div class="mb-3"><a class="btn btn-outline-primary" asp-controller="DoctorCalendar" asp-action="Index">Open appointment calendar</a></div>
   <p class="text-secondary small">Summary for the current page.</p>
   <div class="row g-3 mb-4">
     @foreach(var (icon,label,value) in stats) { <div class="col-6 col-lg-3"><div class="card p-4"><div class="d-flex justify-content-between"><span class="text-secondary">@label</span><span class="stat-icon"><i class="bi bi-@icon"></i></span></div><div class="stat-value">@value</div></div></div> }
