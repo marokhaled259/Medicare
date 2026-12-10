@@ -349,6 +349,23 @@ namespace MediCare.Web.Controllers
             return RedirectToAction(nameof(Dashboard));
         }
 
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> SetAvailability(bool available)
+        {
+            if (!ModelState.IsValid) return BadRequest();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null) return Unauthorized();
+            var db = HttpContext.RequestServices.GetRequiredService<MediCare.Data.Context.ApplicationDbContext>();
+            var doctor = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleOrDefaultAsync(db.Doctors, d => d.UserId == userId && d.IsActive && d.ApprovalStatus == MediCare.Data.Enums.DoctorApprovalStatus.Approved);
+            if (doctor == null) return Forbid();
+            doctor.IsAvailable = available;
+            doctor.UpdatedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            TempData["Success"] = available ? "New bookings enabled." : "New bookings and rescheduling paused.";
+            return RedirectToAction(nameof(Dashboard));
+        }
+
         private async Task<DoctorDto?> GetCurrentDoctorAsync()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

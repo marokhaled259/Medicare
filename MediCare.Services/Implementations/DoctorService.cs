@@ -249,6 +249,7 @@ namespace MediCare.Services.Implementations
 				AppointmentDuration = d.AppointmentDuration,
 				ApprovalStatus = d.ApprovalStatus,
 				IsActive = d.IsActive,
+                IsAvailable = d.IsAvailable,
 				Certificates = certs
 			};
 

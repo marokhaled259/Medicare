@@ -7,7 +7,11 @@
     var stats = new[] { ("people", "Today's visits", rows.Count(a => a.AppointmentDate == today)), ("inbox", "Pending", rows.Count(a => a.Status == AppointmentStatus.Pending)), ("clock", "Confirmed", rows.Count(a => a.Status == AppointmentStatus.Confirmed)), ("check-circle", "Completed", rows.Count(a => a.Status == AppointmentStatus.Completed)) };
 }
 <div class="container py-4">
-  <div class="row align-items-center g-4 mb-4"><div class="col-lg"><div class="text-primary fw-semibold">@today.ToString("dddd, MMMM d, yyyy")</div><h1 class="page-title">Welcome, @Model.Doctor.FullName</h1><p class="lead text-secondary">@Model.Doctor.SpecializationName · Practice overview</p></div><div class="col-lg-auto"><span class="badge bg-success">Approved doctor</span></div></div>
+  <div class="row align-items-center g-4 mb-4"><div class="col-lg"><div class="text-primary fw-semibold">@today.ToString("dddd, MMMM d, yyyy")</div><h1 class="page-title">Welcome, @Model.Doctor.FullName</h1><p class="lead text-secondary">@Model.Doctor.SpecializationName · Practice overview</p></div><div class="col-lg-auto"><form asp-action="SetAvailability" method="post" class="card p-3">
+<span class="fw-semibold">@(Model.Doctor.IsAvailable ? "Available for new bookings" : "Away — bookings paused")</span>
+<input type="hidden" name="available" value="@(!Model.Doctor.IsAvailable ? "true" : "false")" />
+<button class="btn btn-outline-primary mt-2">@(Model.Doctor.IsAvailable ? "Set Away" : "Set Available")</button>
+<small class="text-secondary">Existing appointments remain accessible.</small></form></div></div>
   @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
   @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
   <p class="text-secondary small">Summary for the current page.</p>
