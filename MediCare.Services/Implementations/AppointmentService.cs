@@ -1,4 +1,4 @@
-﻿using MediCare.Data.Entities;
+using MediCare.Data.Entities;
 using MediCare.Data.Enums;
 using MediCare.Data.Interfaces;
 using MediCare.Services.DTOs.Appointments;
@@ -253,10 +253,12 @@ namespace MediCare.Services.Implementations
             }
 
             // The transaction has been disposed before notifications are sent.
+            var bookedPatient = string.IsNullOrWhiteSpace(appointmentDto.PatientName) ? "A patient" : appointmentDto.PatientName;
+            var visitKind = appointmentDto.Type == AppointmentType.Online ? "an online" : "an in-person";
             await NotifyAppointmentAsync(
                 doctorUserId, NotificationType.AppointmentBooked,
                 "New appointment request",
-                "A new appointment request is available. Sign in to view details.",
+                $"{bookedPatient} booked {visitKind} appointment on {FormatSlot(appointmentDto.AppointmentDate, appointmentDto.StartTime)}.",
                 appointmentDto.AppointmentId);
 
             return ServiceResult<AppointmentDto>.Success(
@@ -611,6 +613,9 @@ namespace MediCare.Services.Implementations
 
             string[] recipients;
             int notificationAppointmentId;
+            DateOnly cancelledDate;
+            TimeOnly cancelledTime;
+            string cancelledByName;
 
             try
             {
@@ -751,6 +756,9 @@ namespace MediCare.Services.Implementations
                 recipients = new[] { doctor.UserId, patient.UserId }
                     .Where(id => id != userId).Distinct().ToArray();
                 notificationAppointmentId = appointment.AppointmentId;
+                cancelledDate = appointment.AppointmentDate;
+                cancelledTime = appointment.StartTime;
+                cancelledByName = string.IsNullOrWhiteSpace(user.FullName) ? "A user" : user.FullName;
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is SqlException sql &&
@@ -771,7 +779,7 @@ namespace MediCare.Services.Implementations
                 await NotifyAppointmentAsync(
                     recipient, NotificationType.AppointmentCancelled,
                     "Appointment cancelled",
-                    "An appointment was cancelled. Sign in to view details.",
+                    $"{cancelledByName} cancelled the appointment on {FormatSlot(cancelledDate, cancelledTime)}.",
                     notificationAppointmentId);
             }
 
@@ -799,6 +807,7 @@ namespace MediCare.Services.Implementations
 
             AppointmentDto appointmentDto;
             string[] recipients;
+            string rescheduledByName;
 
             try
             {
@@ -1089,6 +1098,7 @@ namespace MediCare.Services.Implementations
                 appointmentDto = result.Data;
                 recipients = new[] { doctor.UserId, patient.UserId }
                     .Where(id => id != userId).Distinct().ToArray();
+                rescheduledByName = string.IsNullOrWhiteSpace(user.FullName) ? "A user" : user.FullName;
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is SqlException sql &&
@@ -1109,7 +1119,7 @@ namespace MediCare.Services.Implementations
                 await NotifyAppointmentAsync(
                     recipient, NotificationType.AppointmentRescheduled,
                     "Appointment rescheduled",
-                    "An appointment was rescheduled. Sign in to view the new time.",
+                    $"{rescheduledByName} rescheduled the appointment to {FormatSlot(appointmentDto.AppointmentDate, appointmentDto.StartTime)}.",
                     appointmentDto.AppointmentId);
             }
 
@@ -1313,12 +1323,14 @@ namespace MediCare.Services.Implementations
             if (notificationType.HasValue && patientUserId != null)
             {
                 bool confirmed = notificationType.Value == NotificationType.AppointmentConfirmed;
+                var docName = string.IsNullOrWhiteSpace(appointmentDto.DoctorName) ? "Your doctor" : appointmentDto.DoctorName;
+                var slot = FormatSlot(appointmentDto.AppointmentDate, appointmentDto.StartTime);
                 await NotifyAppointmentAsync(
                     patientUserId, notificationType.Value,
                     confirmed ? "Appointment confirmed" : "Appointment rejected",
                     confirmed
-                        ? "Your appointment was confirmed. Sign in to view details."
-                        : "Your appointment request was rejected. Sign in to view details.",
+                        ? $"{docName} confirmed your appointment on {slot}."
+                        : $"{docName} declined your appointment request for {slot}.",
                     appointmentDto.AppointmentId);
             }
 
@@ -1328,6 +1340,9 @@ namespace MediCare.Services.Implementations
         }
 
 
+
+        private static string FormatSlot(DateOnly date, TimeOnly start) =>
+            $"{date.ToString("ddd, dd MMM", System.Globalization.CultureInfo.InvariantCulture)} at {start.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)}";
 
         // Notification delivery is best-effort: a committed appointment remains successful
         // even if a notification provider fails. Durable outbox delivery can be added later.

@@ -1,5 +1,8 @@
 @* Notification bell button + dropdown popup. Powered by wwwroot/js/live-notifications.js and /api/notifications. *@
-<div class="mc-notif" id="mcNotif">
+@{
+    var notifRole = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Doctor") ? "Doctor" : "Patient";
+}
+<div class="mc-notif" id="mcNotif" data-role="@notifRole">
     @Html.AntiForgeryToken()
     <button type="button" class="mc-bell" id="mcNotifBtn"
             aria-haspopup="dialog" aria-expanded="false" aria-controls="mcNotifPop" aria-label="Notifications">

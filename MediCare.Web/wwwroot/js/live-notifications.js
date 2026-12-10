@@ -7,6 +7,7 @@
     const readAllBtn = document.getElementById("mcNotifReadAll");
     if (!badges.length && !root) return;
 
+    const role = (root && root.dataset.role) || "Patient";
     const tokenInput = root ? root.querySelector('input[name="__RequestVerificationToken"]') : null;
     let unreadCount = 0;
     let refreshingCount = false;
@@ -23,6 +24,43 @@
             b.hidden = unreadCount === 0;
         }
         if (readAllBtn) readAllBtn.hidden = unreadCount === 0;
+    }
+
+    function normalizeType(t) {
+        if (typeof t === "number") {
+            const names = [
+                "AppointmentBooked", "AppointmentConfirmed", "AppointmentRejected",
+                "AppointmentCancelled", "AppointmentRescheduled", "AppointmentReminder",
+                "DoctorApproved", "DoctorRejected", "PrescriptionIssued",
+                "MedicalDocumentUploaded", "AccountSuspended", "General"
+            ];
+            return names[t] || "General";
+        }
+        return String(t || "General");
+    }
+
+    function resolveAction(n) {
+        const type = normalizeType(n.type);
+        const apptId = Number.isInteger(n.appointmentId) && n.appointmentId > 0 ? n.appointmentId : null;
+
+        if (type === "PrescriptionIssued") {
+            if (role === "Patient") return { url: "/MyPrescriptions", label: "Check prescription" };
+            if (role === "Doctor") return { url: apptId ? `/ClinicalWorkspace/Visit?appointmentId=${apptId}` : "/Doctor/Dashboard", label: "Check" };
+        }
+        if (type === "MedicalDocumentUploaded") {
+            if (apptId && (role === "Doctor" || role === "Patient"))
+                return { url: `/ClinicalWorkspace/Visit?appointmentId=${apptId}`, label: "Check record" };
+            return { url: role === "Doctor" ? "/Doctor/Dashboard" : "/ClinicalWorkspace/History", label: "Check" };
+        }
+        if (type === "DoctorApproved" || type === "DoctorRejected") {
+            return { url: role === "Admin" ? "/UserManagement/PendingDoctors" : "/Doctor/Dashboard", label: "Check" };
+        }
+        if (type.startsWith("Appointment")) {
+            if (role === "Doctor") return { url: "/Doctor/Dashboard", label: "Check" };
+            if (role === "Admin") return { url: "/Admin/Appointments", label: "Check" };
+            return { url: "/Appointments", label: "Check" };
+        }
+        return { url: "/NotificationCenter", label: "Check" };
     }
 
     function formatTime(iso) {
@@ -71,8 +109,7 @@
         }
         list.textContent = "";
         for (const n of items) {
-            const item = document.createElement("button");
-            item.type = "button";
+            const item = document.createElement("div");
             item.className = "mc-notif-item" + (n.isRead ? "" : " is-unread");
             item.dataset.id = String(n.notificationId);
 
@@ -93,11 +130,34 @@
             msg.className = "mc-notif-msg";
             msg.textContent = n.message || "";
 
-            item.append(top, msg);
+            const actions = document.createElement("div");
+            actions.className = "mc-notif-actions";
+
+            const target = resolveAction(n);
+            const checkLink = document.createElement("a");
+            checkLink.className = "mc-notif-check";
+            checkLink.href = target.url;
+            checkLink.textContent = target.label + " →";
+            checkLink.addEventListener("click", () => {
+                if (item.classList.contains("is-unread")) {
+                    markOneRead(n.notificationId, item, true);
+                }
+            });
+            actions.appendChild(checkLink);
 
             if (!n.isRead) {
-                item.addEventListener("click", () => markOneRead(n.notificationId, item));
+                const readBtn = document.createElement("button");
+                readBtn.type = "button";
+                readBtn.className = "mc-notif-mark";
+                readBtn.textContent = "Mark read";
+                readBtn.addEventListener("click", () => {
+                    markOneRead(n.notificationId, item, false);
+                    readBtn.remove();
+                });
+                actions.appendChild(readBtn);
             }
+
+            item.append(top, msg, actions);
             list.appendChild(item);
         }
     }
@@ -124,7 +184,7 @@
         }
     }
 
-    async function markOneRead(id, itemEl) {
+    async function markOneRead(id, itemEl, keepalive) {
         if (!itemEl.classList.contains("is-unread")) return;
         itemEl.classList.remove("is-unread");
         updateBadges(unreadCount - 1);
@@ -132,15 +192,18 @@
             const res = await fetch(`/api/notifications/${encodeURIComponent(id)}/read`, {
                 method: "PUT",
                 credentials: "same-origin",
+                keepalive: Boolean(keepalive),
                 headers: { RequestVerificationToken: getToken() }
             });
-            if (!res.ok) {
+            if (!res.ok && !keepalive) {
                 itemEl.classList.add("is-unread");
                 refreshCount();
             }
         } catch {
-            itemEl.classList.add("is-unread");
-            refreshCount();
+            if (!keepalive) {
+                itemEl.classList.add("is-unread");
+                refreshCount();
+            }
         }
     }
 
@@ -155,7 +218,10 @@
             });
             if (res.ok) {
                 updateBadges(0);
-                if (list) list.querySelectorAll(".mc-notif-item.is-unread").forEach(el => el.classList.remove("is-unread"));
+                if (list) {
+                    list.querySelectorAll(".mc-notif-item.is-unread").forEach(el => el.classList.remove("is-unread"));
+                    list.querySelectorAll(".mc-notif-mark").forEach(el => el.remove());
+                }
             }
         } catch { } finally {
             readAllBtn.disabled = false;
@@ -203,7 +269,12 @@
         strong.textContent = dto.title || "New notification";
         const p = document.createElement("p");
         p.textContent = dto.message || "";
-        body.append(strong, p);
+        const target = resolveAction(dto);
+        const link = document.createElement("a");
+        link.className = "mc-notif-check mt-1";
+        link.href = target.url;
+        link.textContent = target.label + " →";
+        body.append(strong, p, link);
 
         const close = document.createElement("button");
         close.type = "button";
@@ -215,11 +286,11 @@
         card.append(icon, body, close);
         card.addEventListener("click", () => {
             card.remove();
-            if (pop && pop.hidden) setOpen(true);
+            window.location.href = target.url;
         });
 
         stack.appendChild(card);
-        setTimeout(() => card.remove(), 5500);
+        setTimeout(() => card.remove(), 6000);
     }
 
     if (btn && pop) {

@@ -33,7 +33,7 @@ public class PrescriptionService(ApplicationDbContext db, INotificationService n
         if (!user.IsDoctor) throw new ForbiddenException("Only doctors can issue prescriptions.");
 
         var record = await db.MedicalRecords
-            .Include(r => r.Appointment).ThenInclude(a => a.Doctor)
+            .Include(r => r.Appointment).ThenInclude(a => a.Doctor).ThenInclude(d => d.User)
             .Include(r => r.Appointment).ThenInclude(a => a.Patient)
             .FirstOrDefaultAsync(r => r.MedicalRecordId == dto.MedicalRecordId)
             ?? throw new NotFoundException("Medical record not found.");
@@ -51,8 +51,13 @@ public class PrescriptionService(ApplicationDbContext db, INotificationService n
         db.Prescriptions.Add(prescription);
         await db.SaveChangesAsync();
 
+        var docName = string.IsNullOrWhiteSpace(record.Appointment.Doctor.User?.FullName)
+            ? "Your doctor"
+            : record.Appointment.Doctor.User.FullName;
+        var visitDate = record.Appointment.AppointmentDate.ToString("ddd, dd MMM", System.Globalization.CultureInfo.InvariantCulture);
         await notifications.SendAsync(record.Appointment.Patient.UserId, NotificationType.PrescriptionIssued,
-            "New prescription", "Your doctor issued a new prescription. You can view or download it from your account.",
+            "New prescription",
+            $"{docName} issued a new prescription for your visit on {visitDate}.",
             record.AppointmentId);
 
         return await GetByIdAsync(prescription.PrescriptionId, user);

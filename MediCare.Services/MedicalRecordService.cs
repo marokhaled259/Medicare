@@ -157,8 +157,13 @@ public class MedicalRecordService(
 
         // Tell the other party.
         var recipientUserId = isDoctor ? record.Appointment.Patient.UserId : record.Appointment.Doctor.UserId;
+        var uploaderName = isDoctor
+            ? (string.IsNullOrWhiteSpace(record.Appointment.Doctor.User?.FullName) ? "Your doctor" : record.Appointment.Doctor.User.FullName)
+            : (string.IsNullOrWhiteSpace(record.Appointment.Patient.User?.FullName) ? "Your patient" : record.Appointment.Patient.User.FullName);
+        var visitDate = record.Appointment.AppointmentDate.ToString("ddd, dd MMM", System.Globalization.CultureInfo.InvariantCulture);
         await notifications.SendAsync(recipientUserId, NotificationType.MedicalDocumentUploaded,
-            "New medical document", "A new document is available in your MediCare account.",
+            "New medical document",
+            $"{uploaderName} uploaded a new document for the visit on {visitDate}.",
             record.AppointmentId);
 
         return MapDocument(document);

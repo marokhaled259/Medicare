@@ -32,6 +32,10 @@ public class SpecializationChipViewModel
 
 public class HomeViewModel
 {
+    public int TotalDoctors { get; set; }
+    public int TotalSpecialties { get; set; }
+    public int TotalBranches { get; set; }
+    public bool AllowOnlineAppointments { get; set; } = true;
     public List<SpecializationChipViewModel> Specializations { get; set; } = new();
     public List<DoctorCardViewModel> Doctors { get; set; } = new();
 }

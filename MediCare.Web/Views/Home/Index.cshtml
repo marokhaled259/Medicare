@@ -1,28 +1,205 @@
 @model MediCare.Web.ViewModels.HomeViewModel
-@{ ViewData["Title"] = "Find the right doctor"; }
+@{
+    ViewData["Title"] = "Find the right doctor";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isPatient = User.IsInRole("Patient");
+    var isDoctor = User.IsInRole("Doctor");
+    var isAdmin = User.IsInRole("Admin");
+}
 <main>
-  <section class="mc-hero"><div class="mc-wrap">
-    <h1>How can we help you feel better today?</h1>
-    <form class="mc-search" asp-controller="Doctors" asp-action="Index" method="get" role="search">
-      <svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input name="q" placeholder="Search by specialty, doctor, or city…" aria-label="Search doctors" autocomplete="off">
-      <button type="submit">Search</button>
-    </form>
-    <div class="mc-chips">
-      @foreach (var s in Model.Specializations)
-      {
-          <a asp-controller="Doctors" asp-action="Index" asp-route-specialty="@s.Name"><partial name="_SpecIcon" model="s.Name" />@s.Name</a>
-      }
-    </div>
-  </div></section>
-  <section class="mc-sec"><div class="mc-wrap">
-    <div class="mc-sh">
-      <div><h2>Our Doctors</h2></div>
-      <a asp-controller="Doctors" asp-action="Index">View All Doctors <svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div>
-    <div class="mc-grid">
-      @foreach (var d in Model.Doctors) { <partial name="_DoctorCard" model="d" /> }
-      @if (!Model.Doctors.Any()) { <p class="mc-empty">No doctors are listed yet.</p> }
-    </div>
-  </div></section>
+    <section class="mc-hero @(signedIn ? "hm-hero-compact" : "hm-hero-landing")">
+        <div class="mc-wrap">
+            @if (!signedIn)
+            {
+                <div class="hm-pill">
+                    <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                    <span>Verified Clinic Care &middot; @(Model.AllowOnlineAppointments ? "In-Person & Online Visits" : "In-Person Clinic Visits")</span>
+                </div>
+            }
+
+            <h1>How can we help you feel better today?</h1>
+
+            @if (!signedIn)
+            {
+                <p class="hm-lead">
+                    Compare verified specialists, check real working hours, book appointments in seconds, and keep your prescriptions and medical records in one secure place.
+                </p>
+            }
+
+            <form class="mc-search" asp-controller="Doctors" asp-action="Index" method="get" role="search">
+                <svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input name="q" placeholder="Search by specialty, doctor, or city…" aria-label="Search doctors" autocomplete="off" />
+                <button type="submit">Search</button>
+            </form>
+
+            <div class="mc-chips">
+                @foreach (var s in Model.Specializations)
+                {
+                    <a asp-controller="Doctors" asp-action="Index" asp-route-specialty="@s.Name"><partial name="_SpecIcon" model="s.Name" />@s.Name</a>
+                }
+            </div>
+
+            @if (!signedIn)
+            {
+                <div class="hm-hero-cta">
+                    <a class="btn btn-brand px-4 py-2" asp-controller="Account" asp-action="RegisterPatient">
+                        <i class="bi bi-calendar-check" aria-hidden="true"></i> Get started free
+                    </a>
+                    <a class="btn btn-outline-secondary px-4 py-2" asp-controller="Branches" asp-action="Index">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i> Explore clinic branches
+                    </a>
+                </div>
+
+                <div class="hm-trust">
+                    <div class="hm-trust-item">
+                        <b>@Model.TotalDoctors</b>
+                        <span>Verified Specialists</span>
+                    </div>
+                    <div class="hm-trust-item">
+                        <b>@Model.TotalSpecialties</b>
+                        <span>Medical Specialties</span>
+                    </div>
+                    <div class="hm-trust-item">
+                        <b>@Model.TotalBranches</b>
+                        <span>@(Model.TotalBranches == 1 ? "Clinic Branch" : "Clinic Branches")</span>
+                    </div>
+                    <div class="hm-trust-item">
+                        <b>24/7</b>
+                        <span>AI Care Assistant</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="hm-quick">
+                    @if (isPatient)
+                    {
+                        <a class="btn btn-brand btn-sm" asp-controller="Booking" asp-action="Index"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Book Appointment</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar2-check" aria-hidden="true"></i> My Appointments</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="MyPrescriptions" asp-action="Index"><i class="bi bi-file-earmark-medical" aria-hidden="true"></i> My Prescriptions</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="ClinicalWorkspace" asp-action="History"><i class="bi bi-journal-medical" aria-hidden="true"></i> Medical History</a>
+                    }
+                    @if (isDoctor)
+                    {
+                        <a class="btn btn-brand btn-sm" asp-controller="Doctor" asp-action="Dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i> Doctor Dashboard</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="DoctorCalendar" asp-action="Index"><i class="bi bi-calendar3" aria-hidden="true"></i> Calendar</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="Doctor" asp-action="Schedules"><i class="bi bi-clock" aria-hidden="true"></i> Working Hours</a>
+                    }
+                    @if (isAdmin)
+                    {
+                        <a class="btn btn-brand btn-sm" asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2" aria-hidden="true"></i> Admin Dashboard</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="UserManagement" asp-action="PendingDoctors"><i class="bi bi-person-check" aria-hidden="true"></i> Pending Approvals</a>
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="AdminOperations" asp-action="Reports"><i class="bi bi-bar-chart" aria-hidden="true"></i> Revenue Reports</a>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (!signedIn)
+    {
+        <section class="hm-band">
+            <div class="mc-wrap">
+                <div class="hm-head">
+                    <span class="mc-eyebrow">HOW IT WORKS</span>
+                    <h2>Book your next visit in 3 simple steps</h2>
+                </div>
+                <div class="hm-steps">
+                    <article class="hm-step">
+                        <span class="hm-step-num">1</span>
+                        <h3>Search &amp; compare</h3>
+                        <p>Browse by specialty, city, or ask our AI assistant to find a verified doctor with transparent consultation fees and weekly hours.</p>
+                    </article>
+                    <article class="hm-step">
+                        <span class="hm-step-num">2</span>
+                        <h3>Pick your time slot</h3>
+                        <p>Choose an available morning or afternoon slot for an in-person clinic visit@(Model.AllowOnlineAppointments ? " or online consultation" : "") with real-time confirmation.</p>
+                    </article>
+                    <article class="hm-step">
+                        <span class="hm-step-num">3</span>
+                        <h3>Track your care</h3>
+                        <p>Receive live appointment updates, view your clinical notes and uploaded documents, and download digital e-prescriptions as PDF.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    }
+
+    <section class="mc-sec">
+        <div class="mc-wrap">
+            <div class="mc-sh">
+                <div>
+                    @if (!signedIn)
+                    {
+                        <div class="mc-eyebrow">FEATURED SPECIALISTS</div>
+                    }
+                    <h2>Our Doctors</h2>
+                </div>
+                <a asp-controller="Doctors" asp-action="Index">View All Doctors <svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+            <div class="mc-grid">
+                @foreach (var d in Model.Doctors) { <partial name="_DoctorCard" model="d" /> }
+                @if (!Model.Doctors.Any()) { <p class="mc-empty">No doctors are listed yet.</p> }
+            </div>
+        </div>
+    </section>
+
+    @if (!signedIn)
+    {
+        <section class="hm-band hm-band-alt">
+            <div class="mc-wrap">
+                <div class="hm-head">
+                    <span class="mc-eyebrow">WHY MEDICARE</span>
+                    <h2>Everything you need in one clinic platform</h2>
+                </div>
+                <div class="hm-features">
+                    <article class="hm-feat">
+                        <span class="hm-feat-ic"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                        <h3>Verified specialists</h3>
+                        <p>Every clinician’s medical license and credentials are reviewed and approved by clinic administration before accepting bookings.</p>
+                    </article>
+                    <article class="hm-feat">
+                        <span class="hm-feat-ic"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></span>
+                        <h3>Digital prescriptions</h3>
+                        <p>Access structured medication schedules after every visit and download clean PDF prescriptions anytime from your account.</p>
+                    </article>
+                    <article class="hm-feat">
+                        <span class="hm-feat-ic"><i class="bi bi-bell" aria-hidden="true"></i></span>
+                        <h3>Real-time alerts</h3>
+                        <p>Stay informed with instant notifications when bookings are confirmed, rescheduled, or when new medical records are shared.</p>
+                    </article>
+                    <article class="hm-feat">
+                        <span class="hm-feat-ic"><i class="bi bi-map" aria-hidden="true"></i></span>
+                        <h3>Clinic branch locator</h3>
+                        <p>Explore clinic locations on an interactive map, see open hours and specialties, and get directions in one click.</p>
+                        <a class="hm-feat-link" asp-controller="Branches" asp-action="Index">Open branch map &rarr;</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="hm-cta-sec">
+            <div class="mc-wrap">
+                <div class="hm-cta-grid">
+                    <div class="hm-cta-card hm-cta-primary">
+                        <span class="hm-cta-tag">For Patients</span>
+                        <h3>Ready to book your next visit?</h3>
+                        <p>Create a free patient account in under a minute—or continue with Google—to book appointments and access your medical history.</p>
+                        <div class="hm-cta-btns">
+                            <a class="btn btn-light fw-semibold" asp-controller="Account" asp-action="RegisterPatient">Create patient account</a>
+                            <a class="btn btn-outline-light" asp-controller="Account" asp-action="Login">Sign in</a>
+                        </div>
+                    </div>
+                    <div class="hm-cta-card hm-cta-doc">
+                        <span class="hm-cta-tag">For Specialists</span>
+                        <h3>Are you a licensed doctor?</h3>
+                        <p>Join MediCare to manage your working hours, appointment calendar, patient records, and digital e-prescriptions in one workspace.</p>
+                        <div class="hm-cta-btns">
+                            <a class="btn btn-brand" asp-controller="Account" asp-action="RegisterDoctor">Join as a doctor</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
 </main>

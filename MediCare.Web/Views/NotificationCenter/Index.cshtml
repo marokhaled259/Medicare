@@ -1,21 +1,58 @@
+@using MediCare.Data.Enums
 @model IReadOnlyList<MediCare.Services.DTOs.NotificationDto>
 @{
     ViewData["Title"] = "Notifications";
     var isAdmin = User.IsInRole("Admin");
+    var isDoctor = User.IsInRole("Doctor");
     if (isAdmin) { Layout = "_AdminLayout"; }
     int page = ViewBag.Page;
     bool unreadOnly = ViewBag.UnreadOnly;
+
+    (string Url, string Label) GetAction(MediCare.Services.DTOs.NotificationDto n) => n.Type switch
+    {
+        NotificationType.PrescriptionIssued when !isDoctor && !isAdmin => ("/MyPrescriptions", "Check prescription"),
+        NotificationType.PrescriptionIssued when isDoctor && n.AppointmentId.HasValue => ($"/ClinicalWorkspace/Visit?appointmentId={n.AppointmentId.Value}", "Check"),
+        NotificationType.MedicalDocumentUploaded when n.AppointmentId.HasValue && !isAdmin => ($"/ClinicalWorkspace/Visit?appointmentId={n.AppointmentId.Value}", "Check record"),
+        NotificationType.MedicalDocumentUploaded when !isDoctor && !isAdmin => ("/ClinicalWorkspace/History", "Check"),
+        NotificationType.DoctorApproved or NotificationType.DoctorRejected when isAdmin => ("/UserManagement/PendingDoctors", "Check"),
+        NotificationType.DoctorApproved or NotificationType.DoctorRejected => ("/Doctor/Dashboard", "Check"),
+        _ when isDoctor => ("/Doctor/Dashboard", "Check"),
+        _ when isAdmin => ("/Admin/Appointments", "Check"),
+        _ => ("/Appointments", "Check")
+    };
 }
-<div class="@(isAdmin ? "" : "container py-4")"><h1>Notifications</h1><p>@ViewBag.UnreadCount unread</p>
-<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-unreadOnly="@(!unreadOnly)">@(unreadOnly ? "Show all" : "Unread only")</a><a class="btn btn-outline-secondary btn-sm" asp-action="Preferences">Preferences</a><form asp-action="ReadAll" method="post" class="m-0"><button class="btn btn-outline-primary btn-sm">Mark all as read</button></form></div>
-@if (!Model.Any()) { <p>No notifications on this page.</p> }
-@foreach(var n in Model)
-{
-<div class="card p-3 mb-3"><h5>@n.Title @if (!n.IsRead) { <span class="badge bg-primary">New</span> }</h5><p>@n.Message</p><small>@n.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</small>
-@if (!n.IsRead) { <form asp-action="Read" method="post"><input type="hidden" name="notificationId" value="@n.NotificationId" /><button class="btn btn-outline-primary btn-sm">Mark as read</button></form> }
+<div class="@(isAdmin ? "" : "container py-4")">
+    <h1>Notifications</h1>
+    <p class="text-secondary">@ViewBag.UnreadCount unread</p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-unreadOnly="@(!unreadOnly)">@(unreadOnly ? "Show all" : "Unread only")</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Preferences">Preferences</a>
+        <form asp-action="ReadAll" method="post" class="m-0"><button class="btn btn-outline-primary btn-sm">Mark all as read</button></form>
+    </div>
+    @if (!Model.Any()) { <p class="text-secondary">No notifications on this page.</p> }
+    @foreach (var n in Model)
+    {
+        var act = GetAction(n);
+        <div class="card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                <h5 class="mb-1">@n.Title @if (!n.IsRead) { <span class="badge bg-primary">New</span> }</h5>
+                <small class="text-secondary">@n.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC</small>
+            </div>
+            <p class="mb-2">@n.Message</p>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a class="btn btn-brand btn-sm" href="@act.Url">@act.Label &rarr;</a>
+                @if (!n.IsRead)
+                {
+                    <form asp-action="Read" method="post" class="m-0">
+                        <input type="hidden" name="notificationId" value="@n.NotificationId" />
+                        <button class="btn btn-outline-primary btn-sm">Mark as read</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+    <div class="d-flex align-items-center gap-2 mt-3">
+        @if (page > 1) { <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-page="@(page-1)" asp-route-unreadOnly="@unreadOnly">Previous</a> }
+        @if (Model.Count == 20) { <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-page="@(page+1)" asp-route-unreadOnly="@unreadOnly">Next</a> }
+    </div>
 </div>
-}
-<div class="d-flex align-items-center gap-2 mt-3">
-@if (page > 1) { <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-page="@(page-1)" asp-route-unreadOnly="@unreadOnly">Previous</a> }
-@if (Model.Count == 20) { <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-page="@(page+1)" asp-route-unreadOnly="@unreadOnly">Next</a> }
-</div></div>
