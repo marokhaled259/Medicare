@@ -1,6 +1,7 @@
 ﻿@{
     var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
-    string? C(string a) => act == a ? "page" : null;
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string? C(string c, string action) => ctrl == c && act == action ? "page" : null;
 }
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -18,22 +19,23 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/medicare-polish.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="mc ad-body">
     <aside class="ad-side">
-        <div class="ad-brand">MediCare Admin</div>
-        <nav>
-            <a asp-controller="Admin" asp-action="Index" aria-current="@C("Index")">Dashboard</a>
-            <a asp-controller="Admin" asp-action="Doctors" aria-current="@C("Doctors")">Doctors</a>
-            <a asp-controller="Admin" asp-action="Patients" aria-current="@C("Patients")">Patients</a>
-            <a asp-controller="Admin" asp-action="Appointments" aria-current="@C("Appointments")">Appointments</a>
-            <a asp-controller="UserManagement" asp-action="PendingDoctors">Pending approvals</a>
-            <a asp-controller="Admin" asp-action="Specializations" aria-current="@C("Specializations")">Specializations</a>
-            <a asp-controller="AdminOperations" asp-action="Settings">Clinic settings</a>
-            <a asp-controller="AdminOperations" asp-action="Reports">Revenue reports</a>
-        <a asp-controller="NotificationCenter" asp-action="Index">Notifications <span class="badge bg-primary" data-unread-count hidden></span></a>
-            <a asp-controller="BranchAdmin" asp-action="Index">Branches</a>
+        <div class="ad-brand"><span class="mc-admin-logo"><i class="bi bi-heart-pulse-fill"></i></span><div>MediCare<small>ADMIN WORKSPACE</small></div></div>
+        <nav aria-label="Administration">
+            <a asp-controller="Admin" asp-action="Index" aria-current="@C("Admin", "Index")"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span></a>
+            <a asp-controller="Admin" asp-action="Doctors" aria-current="@C("Admin", "Doctors")"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Doctors</span></a>
+            <a asp-controller="Admin" asp-action="Patients" aria-current="@C("Admin", "Patients")"><i class="bi bi-people" aria-hidden="true"></i><span>Patients</span></a>
+            <a asp-controller="Admin" asp-action="Appointments" aria-current="@C("Admin", "Appointments")"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Appointments</span></a>
+            <a asp-controller="UserManagement" asp-action="PendingDoctors" aria-current="@C("UserManagement", "PendingDoctors")"><i class="bi bi-person-check" aria-hidden="true"></i><span>Pending approvals</span></a>
+            <a asp-controller="Admin" asp-action="Specializations" aria-current="@C("Admin", "Specializations")"><i class="bi bi-grid" aria-hidden="true"></i><span>Specializations</span></a>
+            <a asp-controller="AdminOperations" asp-action="Settings" aria-current="@C("AdminOperations", "Settings")"><i class="bi bi-gear" aria-hidden="true"></i><span>Clinic settings</span></a>
+            <a asp-controller="AdminOperations" asp-action="Reports" aria-current="@C("AdminOperations", "Reports")"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>Revenue reports</span></a>
+            <a asp-controller="NotificationCenter" asp-action="Index" aria-current="@C("NotificationCenter", "Index")"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span> <span class="badge bg-primary" data-unread-count hidden></span></a>
+            <a asp-controller="BranchAdmin" asp-action="Index" aria-current="@C("BranchAdmin", "Index")"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Branches</span></a>
         </nav>
         <div class="ad-foot">
             <partial name="_ThemeToggle" />

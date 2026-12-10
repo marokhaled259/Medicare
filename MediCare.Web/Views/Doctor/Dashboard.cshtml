@@ -14,7 +14,7 @@
 <small class="text-secondary">Existing appointments remain accessible.</small></form></div></div>
   @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
   @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
-  <div class="mb-3"><a class="btn btn-outline-primary" asp-controller="DoctorCalendar" asp-action="Index">Open appointment calendar</a></div>
+  <nav class="mc-work-nav mb-3" aria-label="Doctor workspace"><a asp-controller="DoctorCalendar" asp-action="Index"><i class="bi bi-calendar3"></i> Calendar</a><a asp-controller="Doctor" asp-action="Schedules"><i class="bi bi-clock"></i> Working hours</a><a asp-controller="Doctor" asp-action="Vacations"><i class="bi bi-calendar-x"></i> Vacations</a><a asp-controller="Doctor" asp-action="Profile"><i class="bi bi-person"></i> Profile</a><a asp-controller="Doctor" asp-action="Certificates"><i class="bi bi-award"></i> Certificates</a></nav>
   <p class="text-secondary small">Summary for the current page.</p>
   <div class="row g-3 mb-4">
     @foreach(var (icon,label,value) in stats) { <div class="col-6 col-lg-3"><div class="card p-4"><div class="d-flex justify-content-between"><span class="text-secondary">@label</span><span class="stat-icon"><i class="bi bi-@icon"></i></span></div><div class="stat-value">@value</div></div></div> }
@@ -24,7 +24,7 @@
     <div class="table-responsive"><table class="table align-middle"><thead><tr><th>When (Egypt time)</th><th>Patient</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody>
     @foreach(var a in rows)
     {
-        <tr><td>@a.AppointmentDate.ToString("dd MMM yyyy") · @a.StartTime.ToString("HH:mm")</td><td>@a.PatientName</td><td>@a.Reason</td><td>@a.Status</td><td>
+        <tr><td>@a.AppointmentDate.ToString("dd MMM yyyy") · @a.StartTime.ToString("HH:mm")</td><td>@a.PatientName</td><td>@a.Reason</td><td><span class="mc-status" data-status="@a.Status">@a.Status</span></td><td>
         @if (a.Status == AppointmentStatus.Pending)
         {
             <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Confirmed" /><button class="btn btn-brand btn-sm">Confirm</button></form>

@@ -1,9 +1,11 @@
+@inject Microsoft.AspNetCore.Identity.UserManager<MediCare.Data.Entities.ApplicationUser> AccountUsers
 @{
     var isAuth = ViewData["Auth"] as bool? ?? false;
     var wide = ViewData["Wide"] as bool? ?? false;
     var signedIn = User.Identity?.IsAuthenticated == true;
     var isPatient = User.IsInRole("Patient");
-    var displayName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
+    var accountUser = signedIn ? await AccountUsers.GetUserAsync(User) : null;
+    var displayName = accountUser?.FullName ?? User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
 }
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -16,6 +18,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/medicare-polish.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="mc @(isAuth ? "mc-auth" : "") @(wide ? "mc-wide" : "")">
@@ -34,8 +37,9 @@
             else if (signedIn)
             {
                 if (isPatient) { <a class="btn btn-brand" asp-controller="Booking" asp-action="Index">Book Appointment</a> }
+                <a class="mc-bell" asp-controller="NotificationCenter" asp-action="Index" aria-label="Notifications"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge bg-primary" data-unread-count hidden></span></a>
                 <div class="mc-acct">
-                    <button type="button" id="mcAcb" aria-haspopup="menu" aria-expanded="false">@displayName <i class="bi bi-chevron-down"></i></button>
+                    <button type="button" id="mcAcb" aria-haspopup="menu" aria-expanded="false"><span class="mc-av"><i class="bi bi-person" aria-hidden="true"></i></span><span class="mc-account-name">@displayName</span> <i class="bi bi-chevron-down"></i></button>
                     <div class="mc-menu" id="mcAcm" role="menu" hidden>
                         @if (isPatient)
                         {
