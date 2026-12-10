@@ -1,0 +1,13 @@
+@model MediCare.Services.DTOs.CreateMedicalRecordDto
+@{ ViewData["Title"] = "New medical record"; }
+<main class="container py-4"><h1>New medical record</h1><p>Patient: @ViewBag.PatientName</p>
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form asp-action="Create" method="post" class="card p-4">
+<input asp-for="AppointmentId" type="hidden" />
+<label class="form-label">Symptoms<textarea asp-for="Symptoms" class="form-control" maxlength="2000"></textarea></label>
+<label class="form-label">Diagnosis<textarea asp-for="Diagnosis" class="form-control" required maxlength="2000"></textarea></label>
+<label class="form-label">Treatment notes<textarea asp-for="TreatmentNotes" class="form-control" maxlength="4000"></textarea></label>
+<label class="form-label">Notes<textarea asp-for="Notes" class="form-control" maxlength="2000"></textarea></label>
+<label><input asp-for="RequiresFollowUp" /> Requires follow-up</label>
+<label class="form-label">Follow-up date<input asp-for="FollowUpDate" type="date" min="@(MediCare.Services.Security.ClinicClock.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" class="form-control" /></label>
+<button class="btn btn-brand mt-3">Save record</button></form></main>

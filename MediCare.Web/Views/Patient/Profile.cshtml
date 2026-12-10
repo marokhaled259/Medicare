@@ -1,0 +1,51 @@
+﻿@model MediCare.Services.DTOs.Patients.UpdatePatientProfileDto
+@{ ViewData["Title"] = "Profile settings"; }
+
+<section class="pf-page">
+  <h1>Profile settings</h1>
+
+  @if (TempData["Success"] != null)
+  {
+      <div class="pf-ok">@TempData["Success"]</div>
+  }
+
+  <form asp-action="Profile" method="post" enctype="multipart/form-data" class="pf-form">
+    <div asp-validation-summary="All" class="pf-err"></div>
+    <input asp-for="PatientId" type="hidden" />
+
+    <h3>Account</h3>
+    <label>Full name<input asp-for="FullName" /></label>
+    <span asp-validation-for="FullName" class="pf-err"></span>
+    <label>Email<input value="@(ViewBag.Email as string ?? string.Empty)" readonly /></label>
+    <label>Profile image<input asp-for="ProfileImage" type="file" accept="image/jpeg,image/png" /></label>
+    <label>Phone<input asp-for="PhoneNumber" /></label>
+    <span asp-validation-for="PhoneNumber" class="pf-err"></span>
+
+    <h3>Personal</h3>
+    <label>Date of birth<input asp-for="DateOfBirth" type="date" /></label>
+    <span asp-validation-for="DateOfBirth" class="pf-err"></span>
+    <label>Gender
+      <select asp-for="Gender">
+        <option value="">Select</option>
+        <option>Male</option>
+        <option>Female</option>
+      </select>
+    </label>
+    <span asp-validation-for="Gender" class="pf-err"></span>
+    <label>Address<input asp-for="Address" /></label>
+    <label>City<input asp-for="City" /></label>
+
+    <h3>Medical</h3>
+    <label>Blood type<input asp-for="BloodType" /></label>
+    <label>Allergies<textarea asp-for="Allergies" rows="2"></textarea></label>
+    <label>Chronic diseases<textarea asp-for="ChronicDiseases" rows="2"></textarea></label>
+    <label>Medical history<textarea asp-for="MedicalHistory" rows="3"></textarea></label>
+
+    <h3>Emergency contact</h3>
+    <label>Name<input asp-for="EmergencyContactName" /></label>
+    <label>Phone<input asp-for="EmergencyContactPhone" /></label>
+    <span asp-validation-for="EmergencyContactPhone" class="pf-err"></span>
+
+    <button type="submit" class="pf-btn">Save changes</button>
+  </form>
+</section>

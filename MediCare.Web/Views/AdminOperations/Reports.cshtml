@@ -1,0 +1,23 @@
+@model MediCare.Services.DTOs.Reports.RevenueReportDto
+@{ ViewData["Title"] = "Revenue reports"; Layout = "_AdminLayout"; var filter = (MediCare.Services.DTOs.Reports.RevenueFilterDto)ViewBag.Filter; }
+<h1>Revenue reports</h1>
+<p class="text-secondary">Revenue represents fees for completed visits, not verified payment transactions.</p>
+<form method="get" asp-action="Reports" class="card p-3 mb-4"><div asp-validation-summary="All" class="text-danger"></div>
+<div class="row g-3">
+<div class="col-md-3"><label>From<input type="date" name="FromDate" value="@(filter.FromDate?.ToString("yyyy-MM-dd"))" class="form-control" required /></label></div>
+<div class="col-md-3"><label>To<input type="date" name="ToDate" value="@(filter.ToDate?.ToString("yyyy-MM-dd"))" class="form-control" required /></label></div>
+<div class="col-md-3"><label>Doctor ID (optional)<input type="number" name="DoctorId" min="1" value="@filter.DoctorId" class="form-control" /></label></div>
+<div class="col-md-3"><label>Specialization ID (optional)<input type="number" name="SpecializationId" min="1" value="@filter.SpecializationId" class="form-control" /></label></div>
+</div><div class="mt-3"><button class="btn btn-brand">Generate report</button></div></form>
+@if (Model != null)
+{
+<div class="ad-cards"><div class="ad-card"><span>Revenue</span><b>@Model.TotalRevenue.ToString("N2") @Model.Currency</b></div><div class="ad-card"><span>Completed appointments</span><b>@Model.CompletedAppointments</b></div><div class="ad-card"><span>Average revenue per visit</span><b>@Model.AverageRevenuePerAppointment.ToString("N2") @Model.Currency</b></div></div>
+<div class="d-flex flex-wrap gap-2 my-3">
+<a class="btn btn-outline-primary" asp-controller="RevenueReport" asp-action="ExportRevenueReport" asp-route-FromDate="@Model.FromDate.ToString("yyyy-MM-dd")" asp-route-ToDate="@Model.ToDate.ToString("yyyy-MM-dd")" asp-route-DoctorId="@Model.DoctorId" asp-route-SpecializationId="@Model.SpecializationId">CSV</a>
+<a class="btn btn-outline-primary" asp-controller="RevenueReportExport" asp-action="Pdf" asp-route-FromDate="@Model.FromDate.ToString("yyyy-MM-dd")" asp-route-ToDate="@Model.ToDate.ToString("yyyy-MM-dd")" asp-route-DoctorId="@Model.DoctorId" asp-route-SpecializationId="@Model.SpecializationId">PDF</a>
+<a class="btn btn-outline-primary" asp-controller="RevenueReportExport" asp-action="Excel" asp-route-FromDate="@Model.FromDate.ToString("yyyy-MM-dd")" asp-route-ToDate="@Model.ToDate.ToString("yyyy-MM-dd")" asp-route-DoctorId="@Model.DoctorId" asp-route-SpecializationId="@Model.SpecializationId">Excel</a>
+</div>
+<h2>By doctor</h2><div class="table-responsive"><table class="ad-tbl"><thead><tr><th>Doctor</th><th>Specialization</th><th>Completed</th><th>Revenue (@Model.Currency)</th></tr></thead><tbody>
+@foreach (var row in Model.RevenueByDoctor) { <tr><td>@row.DoctorName</td><td>@row.SpecializationName</td><td>@row.CompletedAppointments</td><td>@row.TotalRevenue.ToString("N2")</td></tr> }
+</tbody></table></div>
+}

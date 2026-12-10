@@ -1,0 +1,22 @@
+@model IEnumerable<MediCare.Services.DTOs.Doctors.DoctorScheduleDto>
+@{ ViewData["Title"] = "Working hours"; }
+<main class="container py-4"><h1>Working hours</h1>@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="card p-4 mb-4"><h4>Add working hours (Egypt time)</h4><form asp-action="AddSchedule" method="post" class="row g-3">
+<div class="col-md-4"><label>Day<select name="DayOfWeek" class="form-select">@foreach (var day in Enum.GetValues<DayOfWeek>()) { <option value="@day">@day</option> }</select></label></div>
+<div class="col-md-3"><label>Start<input name="StartTime" type="time" required class="form-control" /></label></div>
+<div class="col-md-3"><label>End<input name="EndTime" type="time" required class="form-control" /></label></div>
+<div class="col-md-2 align-self-end"><button class="btn btn-brand">Add</button></div></form></div>
+@foreach(var s in Model ?? Enumerable.Empty<MediCare.Services.DTOs.Doctors.DoctorScheduleDto>())
+{
+<div class="card p-3 mb-3"><h5>@s.DayOfWeek · @s.StartTime.ToString("HH:mm") – @s.EndTime.ToString("HH:mm")</h5>
+<form asp-action="UpdateSchedule" method="post" class="row g-2">
+<input type="hidden" name="DoctorScheduleId" value="@s.DoctorScheduleId" />
+<div class="col-md-3"><label>Day<select name="DayOfWeek" class="form-select">@foreach(var day in Enum.GetValues<DayOfWeek>()) { <option value="@day" selected="@(day == s.DayOfWeek)">@day</option> }</select></label></div>
+<div class="col-md-3"><label>Start<input type="time" name="StartTime" class="form-control" value="@s.StartTime.ToString("HH:mm")" required /></label></div>
+<div class="col-md-3"><label>End<input type="time" name="EndTime" class="form-control" value="@s.EndTime.ToString("HH:mm")" required /></label></div>
+<div class="col-md-3"><label>Status<select name="IsActive" class="form-select"><option value="true" selected="@s.IsActive">Active</option><option value="false" selected="@(!s.IsActive)">Inactive</option></select></label></div>
+<div><button class="btn btn-outline-primary">Update</button></div></form>
+<form asp-action="DeleteSchedule" method="post" class="mt-2"><input type="hidden" name="id" value="@s.DoctorScheduleId" /><button class="btn btn-outline-danger">Remove</button></form></div>
+}
+</main>

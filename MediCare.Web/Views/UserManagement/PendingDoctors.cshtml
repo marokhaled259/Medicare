@@ -1,0 +1,14 @@
+@model IEnumerable<MediCare.Services.DTOs.Doctors.DoctorDto>
+@{ ViewData["Title"] = "Pending approvals"; Layout = "_AdminLayout"; }
+<h1>Pending doctor approvals</h1>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="table-responsive"><table class="ad-tbl"><thead><tr><th>Doctor</th><th>Specialization</th><th>License</th><th>City</th><th>Actions</th></tr></thead><tbody>
+@foreach(var d in Model ?? Enumerable.Empty<MediCare.Services.DTOs.Doctors.DoctorDto>())
+{
+<tr><td>@d.FullName</td><td>@d.SpecializationName</td><td>@d.LicenseNumber</td><td>@d.City</td><td>
+<form asp-action="ApproveDoctor" method="post"><input type="hidden" name="id" value="@d.DoctorId" /><button class="ad-btn">Approve</button></form>
+<form asp-action="RejectDoctor" method="post"><input type="hidden" name="DoctorId" value="@d.DoctorId" /><input name="RejectionReason" required maxlength="500" placeholder="Reason" /><button class="ad-btn ad-danger">Reject</button></form>
+</td></tr>
+}
+</tbody></table></div>

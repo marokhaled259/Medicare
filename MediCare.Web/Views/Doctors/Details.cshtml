@@ -1,0 +1,17 @@
+@model MediCare.Web.ViewModels.DoctorDetailsViewModel
+@{ ViewData["Title"] = Model.FullName; }
+<main class="mc-page"><div class="mc-wrap">
+  <a class="mc-back" asp-action="Index">&larr; All doctors</a>
+  <section class="mc-detail">
+    <div class="mc-dh"><span class="mc-ini">@Model.Initials</span><div><h1>@Model.FullName</h1><span class="mc-sp">@Model.Specialization</span></div></div>
+    <div class="mc-facts">
+      @if (!string.IsNullOrWhiteSpace(Model.City)) { <div><svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>@Model.City</div> }
+      @if (!string.IsNullOrWhiteSpace(Model.ClinicAddress)) { <div><svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M10 21v-6h4v6"/></svg>@Model.ClinicAddress</div> }
+    </div>
+    @if (User.IsInRole("Patient"))
+    {
+        @* Plain href on purpose: the Booking controller belongs to another feature and may not exist yet. *@
+        <a class="mc-link" href="/Booking/Index?doctorId=@Model.Id">Book Appointment</a>
+    }
+  </section>
+</div></main>

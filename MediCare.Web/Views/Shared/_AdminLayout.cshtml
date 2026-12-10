@@ -1,0 +1,57 @@
+﻿@{
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string? C(string c, string action) => ctrl == c && act == action ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>@ViewData["Title"] — MediCare Admin</title>
+    <script>
+        (function () { try { document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("theme") === "dark" ? "dark" : "light"); } catch (e) {} })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/medicare-polish.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="mc ad-body">
+    <aside class="ad-side">
+        <div class="ad-brand"><span class="mc-admin-logo"><i class="bi bi-heart-pulse-fill"></i></span><div>MediCare<small>ADMIN WORKSPACE</small></div></div>
+        <nav aria-label="Administration">
+            <a asp-controller="Admin" asp-action="Index" aria-current="@C("Admin", "Index")"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span></a>
+            <a asp-controller="Admin" asp-action="Doctors" aria-current="@C("Admin", "Doctors")"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Doctors</span></a>
+            <a asp-controller="Admin" asp-action="Patients" aria-current="@C("Admin", "Patients")"><i class="bi bi-people" aria-hidden="true"></i><span>Patients</span></a>
+            <a asp-controller="Admin" asp-action="Appointments" aria-current="@C("Admin", "Appointments")"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Appointments</span></a>
+            <a asp-controller="UserManagement" asp-action="PendingDoctors" aria-current="@C("UserManagement", "PendingDoctors")"><i class="bi bi-person-check" aria-hidden="true"></i><span>Pending approvals</span></a>
+            <a asp-controller="Admin" asp-action="Specializations" aria-current="@C("Admin", "Specializations")"><i class="bi bi-grid" aria-hidden="true"></i><span>Specializations</span></a>
+            <a asp-controller="AdminOperations" asp-action="Settings" aria-current="@C("AdminOperations", "Settings")"><i class="bi bi-gear" aria-hidden="true"></i><span>Clinic settings</span></a>
+            <a asp-controller="AdminOperations" asp-action="Reports" aria-current="@C("AdminOperations", "Reports")"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>Revenue reports</span></a>
+            <a asp-controller="NotificationCenter" asp-action="Index" aria-current="@C("NotificationCenter", "Index")"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span> <span class="badge bg-primary" data-unread-count hidden></span></a>
+            <a asp-controller="BranchAdmin" asp-action="Index" aria-current="@C("BranchAdmin", "Index")"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Branches</span></a>
+        </nav>
+        <div class="ad-foot">
+            <partial name="_ThemeToggle" />
+            <form asp-controller="Account" asp-action="Logout" method="post" style="flex:1;margin:0">
+                <button type="submit" class="ad-logout">Sign out</button>
+            </form>
+        </div>
+    </aside>
+    <main class="ad-main">
+        @RenderBody()
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/medicare-ui.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@10.0.0/dist/browser/signalr.min.js"></script>
+    <script src="~/js/live-notifications.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

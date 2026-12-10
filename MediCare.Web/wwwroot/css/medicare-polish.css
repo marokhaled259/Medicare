@@ -1,0 +1,46 @@
+/* Final UI polish, additive and scoped to MediCare. */
+.mc-bar{max-width:1360px;height:auto;min-height:64px;grid-template-columns:auto 1fr auto;gap:24px}
+.mc-nav{justify-content:center;gap:24px;flex-wrap:wrap}
+.mc-nav a{font-weight:600}
+.mc-right{min-width:0;gap:10px}
+.mc-account-name{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.mc-acct>button{height:40px;padding:4px 12px 4px 5px}
+.mc-menu{width:230px}
+.mc-bell{position:relative;width:40px;height:40px;border:1px solid var(--border);border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--fg);text-decoration:none}
+.mc-bell .badge{position:absolute;top:-5px;right:-5px}
+.mc [hidden]{display:none!important}
+.mc-admin-logo{width:38px;height:38px;display:grid;place-items:center;background:var(--primary-btn);color:#fff;border-radius:12px}
+.ad-brand{display:flex;align-items:center;gap:10px}
+.ad-brand small{display:block;font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.ad-side{flex-shrink:0;overflow:auto}
+.ad-side nav a{display:flex;align-items:center;gap:12px}
+.ad-side nav a i{font-size:18px;width:22px;text-align:center}
+.mc-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.mc-eyebrow{font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--primary);margin-bottom:5px}
+.ad-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ad-card{min-width:0;gap:12px;padding:20px;box-shadow:var(--shadow-card)}
+.ad-card b{font-size:clamp(21px,2vw,30px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mc-kpi-label{display:flex;align-items:center;gap:10px;min-height:46px}
+.mc-kpi-label i{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--tint);color:var(--primary);font-size:19px}
+.mc-currency{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.mc-work-nav{display:flex;flex-wrap:wrap;gap:10px}
+.mc-work-nav a{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);font-size:13px;text-decoration:none;font-weight:600}
+.mc-work-nav a:hover{color:var(--primary);background:var(--tint)}
+.mc-status{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:650;background:var(--tag-bg);color:var(--tag-fg)}
+.mc-status[data-status="Pending"]{background:var(--warn-bg);color:var(--warn-fg)}
+.mc-status[data-status="Confirmed"],.mc-status[data-status="InProgress"]{background:var(--tint);color:var(--primary)}
+.mc-status[data-status="Completed"]{background:var(--on-bg);color:var(--on-fg)}
+.mc-status[data-status="Rejected"],.mc-status[data-status="Cancelled"]{background:var(--danger-ring);color:var(--err)}
+.mc .fc a{text-decoration:none;color:var(--fg)}
+.mc .fc .fc-daygrid-event{white-space:normal}
+.mc .fc{--fc-border-color:var(--border);--fc-page-bg-color:var(--card);--fc-neutral-bg-color:var(--hover);--fc-today-bg-color:var(--tint)}
+.mc .fc .fc-button-primary{background:var(--primary-btn);border-color:var(--primary-btn);font-size:13px}
+.mc .fc .fc-button-primary:not(:disabled).fc-button-active{background:#1e40af;border-color:#1e40af}
+.mc-analytics{min-width:0}
+.mc .table-responsive{max-width:100%;overflow-x:auto}
+@media(max-width:1200px){.ad-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.mc-bar{gap:12px}}
+@media(max-width:980px){.mc-bar{grid-template-columns:1fr auto;gap:10px;padding:10px 18px}.mc-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:20px}.mc-right{grid-column:2;grid-row:1}.ad-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.ad-side{padding:12px 16px;gap:12px;border-right:0;border-bottom:1px solid var(--border)}.ad-side nav{display:flex;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:5px}.ad-side nav a{white-space:nowrap;flex-shrink:0}.ad-foot{max-width:260px}.ad-main{padding:20px 16px}.mc .fc .fc-toolbar{flex-wrap:wrap;gap:10px}.mc .fc .fc-toolbar-title{font-size:20px}}
+@media(max-width:600px){.mc-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}.mc-nav{order:3;width:100%;padding-top:6px;border-top:1px solid var(--border);gap:16px}.mc-right{flex-wrap:wrap;justify-content:flex-end}.mc-right .btn{font-size:12px;padding:8px 12px}.mc-account-name{max-width:100px}.mc-wrap{padding:0 16px}.mc-hero{padding-top:40px}.mc .rx-card{flex-wrap:wrap;gap:12px}.ad-card{padding:14px}.ad-card b{font-size:23px}.mc-kpi-label{font-size:12px;align-items:flex-start;flex-direction:column}.mc .fc .fc-button{padding:.35em .5em}.mc .fc .fc-toolbar-title{font-size:17px}}
+@media(max-width:360px){.ad-cards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.mc *, .mc *::before,.mc *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

@@ -59,6 +59,8 @@ namespace MediCare.Data.Configurations
             builder.Property(d => d.IsActive)
                 .IsRequired();
 
+            builder.Property(d => d.IsAvailable).IsRequired().HasDefaultValue(true);
+
             builder.Property(d => d.RejectionReason)
                 .HasMaxLength(500);
 

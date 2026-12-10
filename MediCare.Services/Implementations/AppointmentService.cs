@@ -979,7 +979,7 @@ namespace MediCare.Services.Implementations
                 var patientUser = await _userManager
                     .FindByIdAsync(patient.UserId);
 
-                if (!doctor.IsActive ||
+                if (!doctor.IsActive || !doctor.IsAvailable ||
                     doctor.ApprovalStatus != DoctorApprovalStatus.Approved ||
                     doctorUser == null ||
                     !doctorUser.IsActive ||
@@ -1411,7 +1411,7 @@ namespace MediCare.Services.Implementations
                 .GetByIdAsync(doctorId);
 
             if (doctor == null ||
-                !doctor.IsActive ||
+                !doctor.IsActive || !doctor.IsAvailable ||
                 doctor.ApprovalStatus != DoctorApprovalStatus.Approved)
             {
                 return ServiceResult<List<AvailableSlotDto>>
