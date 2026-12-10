@@ -320,6 +320,35 @@ namespace MediCare.Web.Controllers
         // Helpers
         // ========================
 
+        [HttpGet]
+        [Authorize(Roles = "Doctor")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Dashboard(int page = 1)
+        {
+            var doctor = await GetCurrentDoctorAsync();
+            if (doctor == null || !doctor.IsActive || doctor.ApprovalStatus != MediCare.Data.Enums.DoctorApprovalStatus.Approved) return Forbid();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null) return Unauthorized();
+            if (page < 1 || page > 100000) return BadRequest();
+            var service = HttpContext.RequestServices.GetRequiredService<IAppointmentService>();
+            var result = await service.GetAppointmentsAsync(new MediCare.Services.DTOs.Appointments.AppointmentFilterDto { DoctorId = doctor.DoctorId, PageNumber = page, PageSize = 50 }, userId);
+            if (!result.IsSuccess || result.Data == null) return BadRequest(result.Message);
+            return View(new MediCare.Web.ViewModels.DoctorWorkspaceModel(doctor, result.Data));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> SetStatus(MediCare.Services.DTOs.Appointments.UpdateAppointmentStatusDto dto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null) return Unauthorized();
+            if (!ModelState.IsValid) { TempData["Error"] = "Invalid appointment status."; return RedirectToAction(nameof(Dashboard)); }
+            var service = HttpContext.RequestServices.GetRequiredService<IAppointmentService>();
+            var result = await service.UpdateAppointmentStatusAsync(dto, userId);
+            TempData[result.IsSuccess ? "Success" : "Error"] = result.Message;
+            return RedirectToAction(nameof(Dashboard));
+        }
+
         private async Task<DoctorDto?> GetCurrentDoctorAsync()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
