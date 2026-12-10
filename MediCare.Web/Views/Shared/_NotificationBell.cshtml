@@ -1,0 +1,23 @@
+@* Notification bell button + dropdown popup. Powered by wwwroot/js/live-notifications.js and /api/notifications. *@
+<div class="mc-notif" id="mcNotif">
+    @Html.AntiForgeryToken()
+    <button type="button" class="mc-bell" id="mcNotifBtn"
+            aria-haspopup="dialog" aria-expanded="false" aria-controls="mcNotifPop" aria-label="Notifications">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <span class="badge bg-primary" data-unread-count hidden></span>
+    </button>
+
+    <section class="mc-notif-pop" id="mcNotifPop" role="dialog" aria-label="Notifications" hidden>
+        <header class="mc-notif-head">
+            <strong>Notifications</strong>
+            <button type="button" class="mc-notif-readall" id="mcNotifReadAll" hidden>Mark all read</button>
+        </header>
+        <div class="mc-notif-list" id="mcNotifList" aria-live="polite">
+            <div class="mc-notif-empty">Loading…</div>
+        </div>
+        <footer class="mc-notif-foot">
+            <a asp-controller="NotificationCenter" asp-action="Preferences">Preferences</a>
+            <a asp-controller="NotificationCenter" asp-action="Index">View all</a>
+        </footer>
+    </section>
+</div>

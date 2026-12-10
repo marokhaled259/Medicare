@@ -5,6 +5,6 @@
 @foreach(var r in Model)
 {
 <div class="card p-3 mb-3"><h4>@r.DoctorName</h4><p>@r.AppointmentDate.ToString("dd MMM yyyy") · @r.Diagnosis</p>
-<a asp-action="Details" asp-route-id="@r.MedicalRecordId">View medical record</a></div>
+<div><a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@r.MedicalRecordId">View medical record</a></div></div>
 }
 </main>

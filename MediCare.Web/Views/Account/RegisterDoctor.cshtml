@@ -1,5 +1,142 @@
 @model MediCare.Services.DTOs.Auth.RegisterDoctorDto
-@{ ViewData["Title"] = "Create doctor account"; ViewData["Auth"] = true; }
-<main class="auth-main"><div class="auth-logo"><span>MediCare</span></div><section class="auth-card"><h1 class="auth-title">Create doctor account</h1>
-<div class="auth-swap"><a asp-action="RegisterPatient">Register as a patient instead</a></div><form asp-action="RegisterDoctor" method="post" data-once><div asp-validation-summary="All" class="auth-summary"></div><div><label class="auth-label" asp-for="FullName">Full name</label><div class="auth-field"><input asp-for="FullName" type="text"></div><span class="auth-err" asp-validation-for="FullName"></span></div><div><label class="auth-label" asp-for="Email">Email</label><div class="auth-field"><input asp-for="Email" type="email"></div><span class="auth-err" asp-validation-for="Email"></span></div><div><label class="auth-label" asp-for="PhoneNumber">Phone number</label><div class="auth-field"><input asp-for="PhoneNumber" type="tel"></div><span class="auth-err" asp-validation-for="PhoneNumber"></span></div><div><label class="auth-label" asp-for="Password">Password</label><div class="auth-field"><input asp-for="Password" type="password"></div><span class="auth-err" asp-validation-for="Password"></span></div><div><label class="auth-label" asp-for="ConfirmPassword">Confirm password</label><div class="auth-field"><input asp-for="ConfirmPassword" type="password"></div><span class="auth-err" asp-validation-for="ConfirmPassword"></span></div><div><label class="auth-label" asp-for="SpecializationId">Specialty</label><div class="auth-field"><select asp-for="SpecializationId"><option value="">Select</option>@foreach(var s in (ViewBag.Specializations as IEnumerable<MediCare.Services.DTOs.Specializations.SpecializationDto> ?? Array.Empty<MediCare.Services.DTOs.Specializations.SpecializationDto>())) { <option value="@s.SpecializationId">@s.Name</option> }</select></div><span asp-validation-for="SpecializationId"></span></div><div><label class="auth-label" asp-for="LicenseNumber">License number</label><div class="auth-field"><input asp-for="LicenseNumber" type="text"></div><span class="auth-err" asp-validation-for="LicenseNumber"></span></div><div><label class="auth-label" asp-for="YearsOfExperience">Years of experience</label><div class="auth-field"><input asp-for="YearsOfExperience" type="number"></div><span class="auth-err" asp-validation-for="YearsOfExperience"></span></div><div><label class="auth-label" asp-for="ConsultationFee">Consultation fee</label><div class="auth-field"><input asp-for="ConsultationFee" type="number"></div><span class="auth-err" asp-validation-for="ConsultationFee"></span></div><div><label class="auth-label" asp-for="City">City</label><div class="auth-field"><input asp-for="City" type="text"></div><span class="auth-err" asp-validation-for="City"></span></div><div><label class="auth-label" asp-for="ClinicAddress">Clinic address</label><div class="auth-field"><input asp-for="ClinicAddress" type="text"></div><span class="auth-err" asp-validation-for="ClinicAddress"></span></div><div><label class="auth-label" asp-for="Bio">Biography</label><div class="auth-field"><input asp-for="Bio" type="text"></div><span class="auth-err" asp-validation-for="Bio"></span></div><button class="auth-go" type="submit">Request registration</button></form><div class="auth-swap"><a asp-action="Login">Back to sign in</a></div></section></main>
+@{
+    ViewData["Title"] = "Create doctor account";
+    ViewData["Auth"] = true;
+    var specs = ViewBag.Specializations as IEnumerable<MediCare.Services.DTOs.Specializations.SpecializationDto>
+        ?? Array.Empty<MediCare.Services.DTOs.Specializations.SpecializationDto>();
+}
+<main class="auth-main auth-wide">
+  <a class="auth-logo" asp-controller="Home" asp-action="Index">
+    <i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill="#fff" stroke="none"/><path d="M5 12h4l1.5-2.5 2 5L14.5 12H19" stroke="#2563eb"/></svg></i>
+    <span>MediCare</span>
+  </a>
+  <section class="auth-card">
+    <h1 class="auth-title">Join as a specialist</h1>
+    <p class="auth-sub">Submit your practice credentials for admin review and start receiving bookings</p>
+
+    <nav class="auth-seg" aria-label="Account type">
+      <a asp-action="RegisterPatient"><i class="bi bi-person" aria-hidden="true"></i> Patient</a>
+      <a asp-action="RegisterDoctor" aria-current="page"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Doctor</a>
+    </nav>
+
+    <form asp-action="RegisterDoctor" method="post" data-once novalidate>
+      <div asp-validation-summary="ModelOnly" class="auth-summary" role="alert"></div>
+
+      <div>
+        <label class="auth-label" asp-for="FullName">Full name</label>
+        <div class="auth-field auth-plain">
+          <input asp-for="FullName" type="text" placeholder="e.g. Dr. Ahmed Hassan" autocomplete="name" />
+        </div>
+        <span class="auth-err" asp-validation-for="FullName"></span>
+      </div>
+
+      <div class="auth-grid">
+        <div>
+          <label class="auth-label" asp-for="Email">Email</label>
+          <div class="auth-field auth-plain">
+            <input asp-for="Email" type="email" placeholder="doctor@clinic.com" autocomplete="email" />
+          </div>
+          <span class="auth-err" asp-validation-for="Email"></span>
+        </div>
+        <div>
+          <label class="auth-label" asp-for="PhoneNumber">Phone number</label>
+          <div class="auth-field auth-plain">
+            <input asp-for="PhoneNumber" type="tel" placeholder="+20 10 0000 0000" autocomplete="tel" />
+          </div>
+          <span class="auth-err" asp-validation-for="PhoneNumber"></span>
+        </div>
+      </div>
+
+      <div class="auth-grid">
+        <div>
+          <label class="auth-label" asp-for="Password">Password</label>
+          <div class="auth-field auth-plain auth-has-eye">
+            <input asp-for="Password" type="password" placeholder="••••••••" autocomplete="new-password" />
+            <button type="button" class="auth-eye" aria-label="Show or hide password"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <span class="auth-err" asp-validation-for="Password"></span>
+        </div>
+        <div>
+          <label class="auth-label" asp-for="ConfirmPassword">Confirm password</label>
+          <div class="auth-field auth-plain auth-has-eye">
+            <input asp-for="ConfirmPassword" type="password" placeholder="••••••••" autocomplete="new-password" />
+            <button type="button" class="auth-eye" aria-label="Show or hide password"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <span class="auth-err" asp-validation-for="ConfirmPassword"></span>
+        </div>
+      </div>
+      <p class="auth-hint">Use at least 8 characters with uppercase, lowercase, a number, and a symbol.</p>
+
+      <div class="auth-grid">
+        <div>
+          <label class="auth-label" asp-for="SpecializationId">Specialty</label>
+          <div class="auth-field auth-plain">
+            <select asp-for="SpecializationId">
+              <option value="">Select specialty</option>
+              @foreach (var s in specs)
+              {
+                <option value="@s.SpecializationId">@s.Name</option>
+              }
+            </select>
+          </div>
+          <span class="auth-err" asp-validation-for="SpecializationId"></span>
+        </div>
+        <div>
+          <label class="auth-label" asp-for="LicenseNumber">License number</label>
+          <div class="auth-field auth-plain">
+            <input asp-for="LicenseNumber" type="text" placeholder="e.g. EG-MED-12345" />
+          </div>
+          <span class="auth-err" asp-validation-for="LicenseNumber"></span>
+        </div>
+      </div>
+
+      <div class="auth-grid">
+        <div>
+          <label class="auth-label" asp-for="YearsOfExperience">Years of experience</label>
+          <div class="auth-field auth-plain">
+            <input asp-for="YearsOfExperience" type="number" min="0" max="60" placeholder="e.g. 8" />
+          </div>
+          <span class="auth-err" asp-validation-for="YearsOfExperience"></span>
+        </div>
+        <div>
+          <label class="auth-label" asp-for="ConsultationFee">Consultation fee</label>
+          <div class="auth-field auth-plain">
+            <input asp-for="ConsultationFee" type="number" min="0" step="0.01" placeholder="e.g. 350" />
+          </div>
+          <span class="auth-err" asp-validation-for="ConsultationFee"></span>
+        </div>
+      </div>
+
+      <div class="auth-grid">
+        <div>
+          <label class="auth-label" asp-for="City">City</label>
+          <div class="auth-field auth-plain">
+            <input asp-for="City" type="text" placeholder="e.g. Alexandria" />
+          </div>
+          <span class="auth-err" asp-validation-for="City"></span>
+        </div>
+        <div>
+          <label class="auth-label" asp-for="ClinicAddress">Clinic address</label>
+          <div class="auth-field auth-plain">
+            <input asp-for="ClinicAddress" type="text" placeholder="Building, street & area" />
+          </div>
+          <span class="auth-err" asp-validation-for="ClinicAddress"></span>
+        </div>
+      </div>
+
+      <div>
+        <label class="auth-label" asp-for="Bio">Biography <span class="auth-opt">Optional</span></label>
+        <div class="auth-field auth-plain">
+          <textarea asp-for="Bio" rows="3" maxlength="1000" placeholder="Briefly describe your background and areas of focus"></textarea>
+        </div>
+        <span class="auth-err" asp-validation-for="Bio"></span>
+      </div>
+
+      <button class="auth-go" type="submit">Request registration</button>
+    </form>
+
+    <div class="auth-swap">Already have an account? <a asp-action="Login">Sign in</a></div>
+    <div class="auth-sec"><b><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Doctor profiles are reviewed by clinic admins before going live</b></div>
+  </section>
+</main>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

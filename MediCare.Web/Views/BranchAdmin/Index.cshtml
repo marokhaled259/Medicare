@@ -5,6 +5,6 @@
 <p>Add actual clinic details, or label illustrative locations clearly as demo data.</p>
 <a asp-action="Edit" class="btn btn-brand mb-3">Add branch</a>
 <div class="table-responsive"><table class="ad-tbl"><thead><tr><th>Branch</th><th>City</th><th>Address</th><th>Listed</th><th>Actions</th></tr></thead><tbody>
-@foreach (var b in Model) { <tr><td>@b.Name</td><td>@b.City</td><td>@b.Address</td><td>@(b.IsActive ? "Yes" : "No")</td><td><a asp-action="Edit" asp-route-id="@b.BranchId">Edit</a></td></tr> }
+@foreach (var b in Model) { <tr><td>@b.Name</td><td>@b.City</td><td>@b.Address</td><td>@(b.IsActive ? "Yes" : "No")</td><td><a class="ad-btn" asp-action="Edit" asp-route-id="@b.BranchId">Edit</a></td></tr> }
 @if (!Model.Any()) { <tr><td colspan="5">No branches yet.</td></tr> }
 </tbody></table></div>

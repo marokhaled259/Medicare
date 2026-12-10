@@ -24,16 +24,16 @@
     <div class="table-responsive"><table class="table align-middle"><thead><tr><th>When (Egypt time)</th><th>Patient</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody>
     @foreach(var a in rows)
     {
-        <tr><td>@a.AppointmentDate.ToString("dd MMM yyyy") · @a.StartTime.ToString("HH:mm")</td><td>@a.PatientName</td><td>@a.Reason</td><td><span class="mc-status" data-status="@a.Status">@a.Status</span></td><td>
+        <tr><td>@a.AppointmentDate.ToString("dd MMM yyyy") · @a.StartTime.ToString("HH:mm")</td><td>@a.PatientName</td><td>@a.Reason</td><td><span class="mc-status" data-status="@a.Status">@a.Status</span></td><td><div class="mc-actions">
         @if (a.Status == AppointmentStatus.Pending)
         {
-            <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Confirmed" /><button class="btn btn-brand btn-sm">Confirm</button></form>
-            <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Rejected" /><input name="Notes" maxlength="2000" placeholder="Reason" /><button class="btn btn-outline-danger btn-sm">Reject</button></form>
+            <form asp-action="SetStatus" method="post"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Confirmed" /><button class="btn btn-brand btn-sm">Confirm</button></form>
+            <form asp-action="SetStatus" method="post"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="Rejected" /><input class="form-control form-control-sm" name="Notes" maxlength="2000" placeholder="Reason" /><button class="btn btn-outline-danger btn-sm">Reject</button></form>
         }
         else if (a.Status == AppointmentStatus.Confirmed)
         {
-            <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="InProgress" /><button class="btn btn-brand btn-sm">Start</button></form>
-            <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="NoShow" /><button class="btn btn-outline-secondary btn-sm">No show</button></form>
+            <form asp-action="SetStatus" method="post"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="InProgress" /><button class="btn btn-brand btn-sm">Start</button></form>
+            <form asp-action="SetStatus" method="post"><input type="hidden" name="AppointmentId" value="@a.AppointmentId" /><input type="hidden" name="Status" value="NoShow" /><button class="btn btn-outline-secondary btn-sm">No show</button></form>
         }
         else if (a.Status == AppointmentStatus.InProgress)
         {
@@ -43,14 +43,14 @@
         {
             <a class="btn btn-outline-primary btn-sm" asp-controller="ClinicalWorkspace" asp-action="Visit" asp-route-appointmentId="@a.AppointmentId">Medical record</a>
         }
-        </td></tr>
+        </div></td></tr>
     }
     @if (!rows.Any()) { <tr><td colspan="5" class="p-4 text-secondary">No appointments yet.</td></tr> }
     </tbody></table></div>
   </div>
-  <div class="d-flex gap-3 mt-3">
-    @if (Model.Appointments.HasPreviousPage) { <a asp-action="Dashboard" asp-route-page="@(Model.Appointments.PageNumber - 1)">Previous</a> }
-    <span>Page @Model.Appointments.PageNumber</span>
-    @if (Model.Appointments.HasNextPage) { <a asp-action="Dashboard" asp-route-page="@(Model.Appointments.PageNumber + 1)">Next</a> }
+  <div class="d-flex align-items-center gap-2 mt-3">
+    @if (Model.Appointments.HasPreviousPage) { <a class="btn btn-outline-secondary btn-sm" asp-action="Dashboard" asp-route-page="@(Model.Appointments.PageNumber - 1)">Previous</a> }
+    <span class="text-secondary small">Page @Model.Appointments.PageNumber</span>
+    @if (Model.Appointments.HasNextPage) { <a class="btn btn-outline-secondary btn-sm" asp-action="Dashboard" asp-route-page="@(Model.Appointments.PageNumber + 1)">Next</a> }
   </div>
 </div>

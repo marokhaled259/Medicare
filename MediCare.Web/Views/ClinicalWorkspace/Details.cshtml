@@ -38,9 +38,10 @@ else
 {
 <div class="border rounded p-3 mb-3"><b>Prescription #@p.PrescriptionId · @(p.IsActive ? "Active" : "Deactivated")</b>
 @foreach(var i in p.Items) { <p>@i.MedicationName · @i.Dosage · @i.Frequency · @i.Duration · @i.Instructions</p> }
-<p>@p.Notes</p><a asp-controller="Prescription" asp-action="ExportPdf" asp-route-id="@p.PrescriptionId">Download PDF</a>
+<p>@p.Notes</p><div class="d-flex flex-wrap align-items-center gap-2 mt-2"><a class="btn btn-outline-primary btn-sm" asp-controller="Prescription" asp-action="ExportPdf" asp-route-id="@p.PrescriptionId"><i class="bi bi-download"></i> Download PDF</a>
 @if (doctor && p.IsActive)
-{ <form asp-action="Deactivate" method="post" class="mt-2"><input name="id" value="@r.MedicalRecordId" type="hidden" /><input name="prescriptionId" value="@p.PrescriptionId" type="hidden" /><button class="btn btn-outline-danger">Deactivate</button></form> }
+{ <form asp-action="Deactivate" method="post" class="m-0"><input name="id" value="@r.MedicalRecordId" type="hidden" /><input name="prescriptionId" value="@p.PrescriptionId" type="hidden" /><button class="btn btn-outline-danger btn-sm">Deactivate</button></form> }
+</div>
 </div>
 }
 @if (doctor)

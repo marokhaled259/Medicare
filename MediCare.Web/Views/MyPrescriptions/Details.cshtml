@@ -1,8 +1,8 @@
-﻿@model MediCare.Services.DTOs.PrescriptionDto
+@model MediCare.Services.DTOs.PrescriptionDto
 @{ ViewData["Title"] = "Prescription"; }
 
 <section class="rx-page">
-  <a asp-action="Index">← Back</a>
+  <a class="btn btn-outline-secondary btn-sm mb-3" asp-action="Index">← Back</a>
   <h1>E-Prescription</h1>
   <p><b>Doctor:</b> @Model.DoctorName</p>
   <p><b>Patient:</b> @Model.PatientName</p>

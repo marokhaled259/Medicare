@@ -1,11 +1,27 @@
+@using Microsoft.EntityFrameworkCore
 @inject Microsoft.AspNetCore.Identity.UserManager<MediCare.Data.Entities.ApplicationUser> AccountUsers
+@inject MediCare.Data.Context.ApplicationDbContext LayoutDb
 @{
     var isAuth = ViewData["Auth"] as bool? ?? false;
     var wide = ViewData["Wide"] as bool? ?? false;
     var signedIn = User.Identity?.IsAuthenticated == true;
     var isPatient = User.IsInRole("Patient");
+    var isDoctor = User.IsInRole("Doctor");
+    var isAdmin = User.IsInRole("Admin");
     var accountUser = signedIn ? await AccountUsers.GetUserAsync(User) : null;
     var displayName = accountUser?.FullName ?? User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
+    var roleLabel = isAdmin ? "Admin" : isDoctor ? "Doctor" : isPatient ? "Patient" : "";
+    string? profileImageUrl = null;
+    if (accountUser != null)
+    {
+        if (isDoctor)
+            profileImageUrl = await LayoutDb.Doctors.AsNoTracking().Where(d => d.UserId == accountUser.Id).Select(d => d.ProfileImageUrl).FirstOrDefaultAsync();
+        else if (isPatient)
+            profileImageUrl = await LayoutDb.Patients.AsNoTracking().Where(p => p.UserId == accountUser.Id).Select(p => p.ProfileImageUrl).FirstOrDefaultAsync();
+    }
+    var hasAvatar = !string.IsNullOrWhiteSpace(profileImageUrl) && profileImageUrl.StartsWith("/");
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    if (string.IsNullOrEmpty(initials)) initials = "U";
 }
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -19,6 +35,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/medicare-polish.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chatbot.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="mc @(isAuth ? "mc-auth" : "") @(wide ? "mc-wide" : "")">
@@ -37,9 +54,28 @@
             else if (signedIn)
             {
                 if (isPatient) { <a class="btn btn-brand" asp-controller="Booking" asp-action="Index">Book Appointment</a> }
-                <a class="mc-bell" asp-controller="NotificationCenter" asp-action="Index" aria-label="Notifications"><i class="bi bi-bell" aria-hidden="true"></i><span class="badge bg-primary" data-unread-count hidden></span></a>
+                <partial name="_NotificationBell" />
                 <div class="mc-acct">
-                    <button type="button" id="mcAcb" aria-haspopup="menu" aria-expanded="false"><span class="mc-av"><i class="bi bi-person" aria-hidden="true"></i></span><span class="mc-account-name">@displayName</span> <i class="bi bi-chevron-down"></i></button>
+                    <button type="button" id="mcAcb" aria-haspopup="menu" aria-expanded="false">
+                        <span class="mc-av">
+                            @if (hasAvatar)
+                            {
+                                <img src="@profileImageUrl" alt="@displayName" />
+                            }
+                            else
+                            {
+                                <span>@initials</span>
+                            }
+                        </span>
+                        <span class="mc-acct-meta">
+                            <span class="mc-account-name">@displayName</span>
+                            @if (!string.IsNullOrEmpty(roleLabel))
+                            {
+                                <span class="mc-account-role">@roleLabel</span>
+                            }
+                        </span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </button>
                     <div class="mc-menu" id="mcAcm" role="menu" hidden>
                         @if (isPatient)
                         {
@@ -48,7 +84,7 @@
                             <a asp-controller="ClinicalWorkspace" asp-action="History" role="menuitem">Medical history</a>
                             <a asp-controller="Patient" asp-action="Profile" role="menuitem">Profile settings</a>
                         }
-                        @if (User.IsInRole("Doctor"))
+                        @if (isDoctor)
                         {
                             <a asp-controller="Doctor" asp-action="Dashboard" role="menuitem">Doctor dashboard</a>
                             <a asp-controller="Doctor" asp-action="Profile" role="menuitem">Doctor profile</a>
@@ -56,7 +92,7 @@
                             <a asp-controller="Doctor" asp-action="Vacations" role="menuitem">Vacations</a>
                             <a asp-controller="Doctor" asp-action="Certificates" role="menuitem">Certificates</a>
                         }
-                        @if (User.IsInRole("Admin"))
+                        @if (isAdmin)
                         {
                             <a asp-controller="Admin" asp-action="Index" role="menuitem">Admin dashboard</a>
                         }
@@ -74,10 +110,44 @@
     <div class="mc-emerg"><div><i></i><span><b>Medical emergency?</b> Call your local emergency number. This website cannot handle emergencies.</span></div></div>
 }
 else { <div class="auth-theme"><partial name="_ThemeToggle" /></div> }
-@RenderBody()
+@if (!isAuth)
+{
+    <div class="mc-content">
+        @RenderBody()
+    </div>
+    <footer class="mc-foot">
+        <div class="mc-foot-in">
+            <div class="mc-foot-brand">
+                <a class="mc-brand" asp-controller="Home" asp-action="Index"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>MediCare</a>
+                <p>Clinic management, verified specialists, and easy appointment booking.</p>
+            </div>
+            <nav class="mc-foot-links" aria-label="Footer">
+                <a asp-controller="Home" asp-action="Index">Find Care</a>
+                <a asp-controller="Doctors" asp-action="Index">Doctors</a>
+                <a asp-controller="Branches" asp-action="Index">Branches</a>
+                <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </nav>
+        </div>
+        <div class="mc-foot-bar">
+            <div class="mc-foot-in">
+                <span>&copy; @DateTime.UtcNow.Year MediCare Clinic</span>
+                <span>Not for medical emergencies. Call your local emergency number for urgent care.</span>
+            </div>
+        </div>
+    </footer>
+    <partial name="_Chatbot" />
+}
+else
+{
+    @RenderBody()
+}
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/medicare-ui.js" asp-append-version="true"></script>
+@if (!isAuth)
+{
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
+}
 @if (signedIn)
 {
     <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@10.0.0/dist/browser/signalr.min.js"></script>

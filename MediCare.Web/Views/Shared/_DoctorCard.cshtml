@@ -1,9 +1,29 @@
 @model MediCare.Web.ViewModels.DoctorCardViewModel
 <article class="mc-dc">
-    <div class="mc-dh"><span class="mc-ini">@Model.Initials</span><div><b>@Model.FullName</b><span class="mc-sp">@Model.Specialization</span></div></div>
-    @if (!string.IsNullOrWhiteSpace(Model.City))
-    {
-        <div class="mc-br"><svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>@Model.City</div>
-    }
+    <div class="mc-dh">
+        <span class="mc-ini">
+            @if (Model.HasAvatar)
+            {
+                <img src="@Model.ProfileImageUrl" alt="@Model.FullName" />
+            }
+            else
+            {
+                @Model.Initials
+            }
+        </span>
+        <div class="mc-dc-head">
+            <b>@Model.FullName</b>
+            <span class="mc-sp">@Model.Specialization</span>
+        </div>
+        <span class="mc-dc-dot @(Model.IsAvailable ? "is-on" : "is-off")" title="@(Model.IsAvailable ? "Available" : "Away")" aria-label="@(Model.IsAvailable ? "Available" : "Away")"></span>
+    </div>
+    <div class="mc-dc-meta">
+        @if (!string.IsNullOrWhiteSpace(Model.City))
+        {
+            <span><i class="bi bi-geo-alt" aria-hidden="true"></i> @Model.City</span>
+        }
+        <span><i class="bi bi-briefcase" aria-hidden="true"></i> @Model.YearsOfExperience yrs exp</span>
+        <span><i class="bi bi-cash-coin" aria-hidden="true"></i> @Model.ConsultationFee.ToString("N0") @Model.Currency</span>
+    </div>
     <a class="mc-link" asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.Id">View profile</a>
 </article>

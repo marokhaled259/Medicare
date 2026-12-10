@@ -1,7 +1,12 @@
-﻿@{
+@inject Microsoft.AspNetCore.Identity.UserManager<MediCare.Data.Entities.ApplicationUser> AdminUsers
+@{
     var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     string? C(string c, string action) => ctrl == c && act == action ? "page" : null;
+    var adminUser = User.Identity?.IsAuthenticated == true ? await AdminUsers.GetUserAsync(User) : null;
+    var adminName = adminUser?.FullName ?? User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "Admin";
+    var adminInitials = string.Concat(adminName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    if (string.IsNullOrEmpty(adminInitials)) adminInitials = "A";
 }
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -34,7 +39,7 @@
             <a asp-controller="Admin" asp-action="Specializations" aria-current="@C("Admin", "Specializations")"><i class="bi bi-grid" aria-hidden="true"></i><span>Specializations</span></a>
             <a asp-controller="AdminOperations" asp-action="Settings" aria-current="@C("AdminOperations", "Settings")"><i class="bi bi-gear" aria-hidden="true"></i><span>Clinic settings</span></a>
             <a asp-controller="AdminOperations" asp-action="Reports" aria-current="@C("AdminOperations", "Reports")"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>Revenue reports</span></a>
-            <a asp-controller="NotificationCenter" asp-action="Index" aria-current="@C("NotificationCenter", "Index")"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span> <span class="badge bg-primary" data-unread-count hidden></span></a>
+            <a asp-controller="NotificationCenter" asp-action="Index" aria-current="@(ctrl == "NotificationCenter" ? "page" : null)"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span> <span class="badge bg-primary" data-unread-count hidden></span></a>
             <a asp-controller="BranchAdmin" asp-action="Index" aria-current="@C("BranchAdmin", "Index")"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Branches</span></a>
         </nav>
         <div class="ad-foot">
@@ -45,6 +50,16 @@
         </div>
     </aside>
     <main class="ad-main">
+        <div class="ad-topbar">
+            <partial name="_NotificationBell" />
+            <div class="ad-user">
+                <span class="mc-av"><span>@adminInitials</span></span>
+                <div class="mc-acct-meta">
+                    <span class="mc-account-name">@adminName</span>
+                    <span class="mc-account-role">Admin</span>
+                </div>
+            </div>
+        </div>
         @RenderBody()
     </main>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
