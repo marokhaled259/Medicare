@@ -45,6 +45,10 @@
                         @if (User.IsInRole("Doctor"))
                         {
                             <a asp-controller="Doctor" asp-action="Dashboard" role="menuitem">Doctor dashboard</a>
+                            <a asp-controller="Doctor" asp-action="Profile" role="menuitem">Doctor profile</a>
+                            <a asp-controller="Doctor" asp-action="Schedules" role="menuitem">Working hours</a>
+                            <a asp-controller="Doctor" asp-action="Vacations" role="menuitem">Vacations</a>
+                            <a asp-controller="Doctor" asp-action="Certificates" role="menuitem">Certificates</a>
                         }
                         @if (User.IsInRole("Admin"))
                         {

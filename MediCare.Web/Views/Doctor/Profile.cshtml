@@ -1,0 +1,15 @@
+@model MediCare.Services.DTOs.Doctors.UpdateDoctorProfileDto
+@{ ViewData["Title"] = "Doctor profile"; }
+<main class="pf-page"><h1>Doctor profile</h1>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form asp-action="Profile" method="post" enctype="multipart/form-data" class="pf-form">
+<div asp-validation-summary="All" class="text-danger"></div><input asp-for="DoctorId" type="hidden" />
+<div class="mb-3"><label asp-for="FullName" class="form-label">Full name</label><input asp-for="FullName" type="text" class="form-control"  /><span asp-validation-for="FullName" class="text-danger"></span></div><div class="mb-3"><label asp-for="PhoneNumber" class="form-label">Phone</label><input asp-for="PhoneNumber" type="tel" class="form-control"  /><span asp-validation-for="PhoneNumber" class="text-danger"></span></div>
+<label>Specialization<select asp-for="SpecializationId">
+@foreach(var s in (ViewBag.Specializations as IEnumerable<MediCare.Services.DTOs.Specializations.SpecializationDto> ?? Array.Empty<MediCare.Services.DTOs.Specializations.SpecializationDto>())) { <option value="@s.SpecializationId">@s.Name</option> }
+</select></label>
+<div class="mb-3"><label asp-for="ConsultationFee" class="form-label">Consultation fee</label><input asp-for="ConsultationFee" type="number" class="form-control" min="0" step="0.01" /><span asp-validation-for="ConsultationFee" class="text-danger"></span></div><div class="mb-3"><label asp-for="YearsOfExperience" class="form-label">Years of experience</label><input asp-for="YearsOfExperience" type="number" class="form-control" min="0" max="60" /><span asp-validation-for="YearsOfExperience" class="text-danger"></span></div><div class="mb-3"><label asp-for="AppointmentDuration" class="form-label">Appointment duration (minutes)</label><input asp-for="AppointmentDuration" type="number" class="form-control" min="10" max="120" /><span asp-validation-for="AppointmentDuration" class="text-danger"></span></div><div class="mb-3"><label asp-for="City" class="form-label">City</label><input asp-for="City" type="text" class="form-control"  /><span asp-validation-for="City" class="text-danger"></span></div><div class="mb-3"><label asp-for="ClinicAddress" class="form-label">Clinic address</label><input asp-for="ClinicAddress" type="text" class="form-control"  /><span asp-validation-for="ClinicAddress" class="text-danger"></span></div>
+<label>Biography<textarea asp-for="Bio" maxlength="1000"></textarea></label>
+<label>Profile image<input asp-for="ProfileImage" type="file" accept="image/png,image/jpeg" /></label>
+<button class="pf-btn" type="submit">Save changes</button></form></main>
