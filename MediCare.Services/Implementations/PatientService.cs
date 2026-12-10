@@ -62,6 +62,8 @@ namespace MediCare.Services.Implementations
             }
 
             user.FullName = dto.FullName.Trim();
+            if (!string.Equals(user.PhoneNumber, dto.PhoneNumber.Trim(), StringComparison.Ordinal))
+                user.PhoneNumberConfirmed = false;
             user.PhoneNumber = dto.PhoneNumber.Trim();
             user.UpdatedAt = DateTime.UtcNow;
             await _userManager.UpdateAsync(user);
@@ -88,20 +90,8 @@ namespace MediCare.Services.Implementations
         // Helpers
         // ========================
 
-        private static async Task<string> SaveFileAsync(IFormFile file, string webRootPath, string relativeFolder)
-        {
-            var uploadsFolder = Path.Combine(webRootPath, relativeFolder);
-            if (!Directory.Exists(uploadsFolder))
-                Directory.CreateDirectory(uploadsFolder);
-
-            var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
-            var fullPath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using var stream = new FileStream(fullPath, FileMode.Create);
-            await file.CopyToAsync(stream);
-
-            return $"/{relativeFolder}/{uniqueFileName}";
-        }
+        private static Task<string> SaveFileAsync(IFormFile file, string webRootPath, string relativeFolder) =>
+            MediCare.Services.Security.SafePublicImage.SaveAsync(file, webRootPath, relativeFolder);
 
         private static PatientDto MapToDto(Patient p, ApplicationUser? user) => new()
         {

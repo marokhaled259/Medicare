@@ -92,7 +92,17 @@ namespace MediCare.Web.Controllers
         [HttpGet]
         [Authorize(Roles = "Admin,Doctor")]
         public async Task<IActionResult> Details(int id)
-{
+        {
+            if (!User.IsInRole("Admin"))
+            {
+                var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                var db = HttpContext.RequestServices.GetRequiredService<MediCare.Data.Context.ApplicationDbContext>();
+                var allowed = userId != null && await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AnyAsync(
+                    db.Appointments, a => a.PatientId == id && a.Doctor.UserId == userId &&
+                    a.Doctor.IsActive && a.Doctor.ApprovalStatus == MediCare.Data.Enums.DoctorApprovalStatus.Approved &&
+                    (a.Status == MediCare.Data.Enums.AppointmentStatus.Confirmed || a.Status == MediCare.Data.Enums.AppointmentStatus.InProgress || a.Status == MediCare.Data.Enums.AppointmentStatus.Completed));
+                if (!allowed) return NotFound();
+            }
             var result = await _patientService.GetByIdAsync(id);
             if (!result.IsSuccess || result.Data == null)
                 return NotFound();

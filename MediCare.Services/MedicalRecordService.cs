@@ -29,6 +29,7 @@ public class MedicalRecordService(
 
     public async Task<MedicalRecordDto> CreateAsync(CreateMedicalRecordDto dto, UserContext user)
     {
+        ValidateMedicalFields(dto.Diagnosis, dto.Symptoms, dto.TreatmentNotes, dto.Notes);
         if (!user.IsDoctor) throw new ForbiddenException("Only doctors can create medical records.");
 
         var appointment = await db.Appointments.Include(a => a.Doctor)
@@ -61,6 +62,7 @@ public class MedicalRecordService(
 
     public async Task<MedicalRecordDto> UpdateAsync(int id, UpdateMedicalRecordDto dto, UserContext user)
     {
+        ValidateMedicalFields(dto.Diagnosis, dto.Symptoms, dto.TreatmentNotes, dto.Notes);
         var record = await LoadRecordAsync(id, track: true);
         if (!IsRecordDoctor(record, user)) throw new ForbiddenException("Only the treating doctor can update this record.");
 
@@ -117,7 +119,7 @@ public class MedicalRecordService(
 
     public async Task<List<MedicalRecordSummaryDto>> GetUpcomingFollowUpsAsync(UserContext user)
     {
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        var today = MediCare.Services.Security.ClinicClock.Today;
         var query = HistoryQuery().Where(r => r.RequiresFollowUp && r.FollowUpDate >= today);
 
         if (user.IsDoctor) query = query.Where(r => r.Appointment.Doctor.UserId == user.UserId);
@@ -156,7 +158,7 @@ public class MedicalRecordService(
         // Tell the other party.
         var recipientUserId = isDoctor ? record.Appointment.Patient.UserId : record.Appointment.Doctor.UserId;
         await notifications.SendAsync(recipientUserId, NotificationType.MedicalDocumentUploaded,
-            "New medical document", $"A new document \"{dto.Title}\" was added to a medical record.",
+            "New medical document", "A new document is available in your MediCare account.",
             record.AppointmentId);
 
         return MapDocument(document);
@@ -192,10 +194,17 @@ public class MedicalRecordService(
     private IQueryable<MedicalRecord> HistoryQuery() =>
         db.MedicalRecords.AsNoTracking().OrderByDescending(r => r.Appointment.AppointmentDate);
 
+    private static void ValidateMedicalFields(string? diagnosis, string? symptoms, string? treatment, string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(diagnosis) || diagnosis.Length > 3000 ||
+            symptoms?.Length > 2000 || treatment?.Length > 4000 || notes?.Length > 2000)
+            throw new BadRequestException("Medical record fields are missing or exceed the allowed size.");
+    }
+
     private static void ValidateFollowUp(bool requires, DateOnly? date)
     {
         if (requires && date == null) throw new BadRequestException("Follow-up date is required.");
-        if (requires && date < DateOnly.FromDateTime(DateTime.Now)) throw new BadRequestException("Follow-up date cannot be in the past.");
+        if (requires && date < MediCare.Services.Security.ClinicClock.Today) throw new BadRequestException("Follow-up date cannot be in the past.");
     }
 
     // Shared access rules (also used by PrescriptionService).

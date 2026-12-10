@@ -38,6 +38,9 @@ public class FileService : IFileService
     {
         var s = options.Value;
         _root = Path.GetFullPath(Path.IsPathRooted(s.RootPath) ? s.RootPath : Path.Combine(env.ContentRootPath, s.RootPath));
+        var publicRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "wwwroot"));
+        if (_root.Equals(publicRoot, StringComparison.OrdinalIgnoreCase) || _root.StartsWith(publicRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("File storage must be outside wwwroot.");
         _maxBytes = s.MaxFileSizeMB * 1024L * 1024L;
     }
 
@@ -55,7 +58,7 @@ public class FileService : IFileService
         await using (var check = file.OpenReadStream())
         {
             var header = new byte[rule.Signature.Length];
-            var read = await check.ReadAsync(header, ct);
+            var read = await check.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken: ct);
             if (read < header.Length || !header.SequenceEqual(rule.Signature))
                 throw new BadRequestException("File content does not match its extension.");
         }

@@ -29,7 +29,7 @@ public class NotificationServiceTests
     private static async Task AddUserAsync(MediCare.Data.Context.ApplicationDbContext db, NotificationPreference pref)
     {
         pref.UserId = "u1";
-        db.Users.Add(new ApplicationUser { Id = "u1", UserName = "u1@test", Email = "u1@test", FullName = "U One", NotificationPreference = pref });
+        db.Users.Add(new ApplicationUser { EmailConfirmed = true, PhoneNumberConfirmed = true, Id = "u1", UserName = "u1@test", Email = "u1@test", FullName = "U One", NotificationPreference = pref });
         await db.SaveChangesAsync();
     }
 
