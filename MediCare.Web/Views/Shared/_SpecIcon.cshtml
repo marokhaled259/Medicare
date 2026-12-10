@@ -1,0 +1,15 @@
+@* Icon per specialty name; unknown names fall back to a generic pin-less circle so new Specializations rows never break the UI. *@
+@model string
+@{
+    var d = Model switch
+    {
+        "Cardiology"  => "<path d=\"M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z\"/><path d=\"M6 12h3l1.5-2.5 2 5L14 12h4\"/>",
+        "Dermatology" => "<path d=\"M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z\"/><path d=\"M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z\"/>",
+        "Pediatrics"  => "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 14.5c1 1.2 5 1.2 6 0M9 10h.01M15 10h.01M12 3c1.5 0 2.5 1 2.5 2\"/>",
+        "Orthopedics" => "<path d=\"M7 7a2.5 2.5 0 1 1 2 2l6 6a2.5 2.5 0 1 1-2 2.5 2.5 2.5 0 1 1-4.5-2L5 9.5A2.5 2.5 0 0 1 7 7z\"/>",
+        "Neurology"   => "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M8 8c2 1 2 3 0 4M16 12c-2 1-2 3 0 4\"/>",
+        "Dentistry"   => "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14c1.5 2 5.5 2 7 0M9 9.5h.01M15 9.5h.01\"/>",
+        _             => "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v8M8 12h8\"/>",
+    };
+}
+<svg class="mc-i" viewBox="0 0 24 24" aria-hidden="true">@Html.Raw(d)</svg>

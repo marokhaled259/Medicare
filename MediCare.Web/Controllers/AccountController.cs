@@ -96,6 +96,7 @@ namespace MediCare.Web.Controllers
         [ValidateAntiForgeryToken]
         [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("account-mail")]        public async Task<IActionResult> Login(LoginDto dto, string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] = returnUrl;
             if (!ModelState.IsValid)
                 return View(dto);
 
